@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sự Chuyển hóa GTTD thành Lợi nhuận — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,600;0,700;0,400;1,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #EDE6D2; --paper-2: #E4DAC0; --paper-3: #F7F2E6;
+    --ink: #211D16; --ink-soft: #5B5344; --ink-faint: #8A8168;
+    --red: #8C2F26; --navy: #223652; --gold: #8A6A24; --gold-bg: #F1E6C6; --green: #3F5A3D;
+    --line: #C9BEA0; --line-soft: #DCD3B9;
+    --shadow: 0 3px 14px rgba(33,29,22,0.10);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1240px;margin:0 auto;padding:26px 22px 90px;}
+  header{border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:18px;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--red);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+  .titlebar{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;}
+  h1{font-family:'Noto Serif',serif;font-weight:700;font-size:27px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em;}
+  h1 em{font-style:italic;color:var(--red);}
+  .subtitle{font-size:14px;color:var(--ink-soft);margin:0;max-width:640px;line-height:1.5;}
+  .glossbtn{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.03em;background:var(--ink);color:var(--paper-3);border:none;padding:10px 16px;cursor:pointer;white-space:nowrap;}
+  .glossbtn:hover{background:var(--red);}
+  .progress{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);}
+  .flow{margin:20px 0 24px;}
+  .flow-label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-faint);margin-bottom:8px;}
+  .flow-row{display:flex;flex-wrap:wrap;gap:6px;}
+  .flow-pill{font-family:'IBM Plex Mono',monospace;font-size:11px;border:1px solid var(--line);background:var(--paper-3);padding:6px 10px;cursor:pointer;color:var(--ink-soft);transition:all .12s ease;}
+  .flow-pill:hover{border-color:var(--ink);color:var(--ink);}
+  .flow-pill.active{background:var(--ink);color:var(--paper-3);border-color:var(--ink);}
+  .flow-arrow{color:var(--ink-faint);align-self:center;font-size:11px;}
+  .layout{display:grid;grid-template-columns:250px 1fr;gap:22px;align-items:start;}
+  .sidebar{position:sticky;top:16px;}
+  .grp{margin-bottom:14px;}
+  .grp-title{font-family:'Noto Serif',serif;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);padding:6px 0;border-bottom:1px solid var(--ink);margin-bottom:4px;}
+  .grp-pages{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);font-weight:400;text-transform:none;letter-spacing:0;}
+  .navitem{display:block;width:100%;text-align:left;background:none;border:none;padding:7px 8px;font-family:'Inter',sans-serif;font-size:12.5px;color:var(--ink-soft);cursor:pointer;border-left:3px solid transparent;line-height:1.35;}
+  .navitem:hover{background:var(--paper-2);color:var(--ink);}
+  .navitem.active{background:var(--paper-3);border-left-color:var(--red);color:var(--ink);font-weight:600;box-shadow:var(--shadow);}
+  .navitem .np{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--ink-faint);display:block;margin-top:1px;}
+  .navitem.read::before{content:"✓ ";color:var(--green);font-weight:700;}
+  .panel{background:var(--paper-3);border:1px solid var(--line);box-shadow:var(--shadow);}
+  .p-head{padding:22px 30px 18px;border-bottom:2px solid var(--ink);}
+  .p-kicker{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+  .p-head h2{font-family:'Noto Serif',serif;font-size:22px;margin:0 0 8px;line-height:1.2;}
+  .p-teaser{font-size:14.5px;color:var(--ink-soft);line-height:1.6;margin:0;max-width:760px;}
+  .p-body{padding:22px 30px 34px;max-width:800px;}
+  .p-body h4{font-family:'Noto Serif',serif;font-size:16px;font-weight:700;margin:26px 0 10px;padding-top:14px;border-top:1px solid var(--line-soft);color:var(--ink);}
+  .p-body h4:first-child{margin-top:0;padding-top:0;border-top:none;}
+  .p-body p{font-size:14px;line-height:1.75;color:var(--ink);margin:0 0 13px;}
+  .p-body ul, .p-body ol{margin:0 0 13px;padding-left:20px;}
+  .p-body li{font-size:14px;line-height:1.7;color:var(--ink);margin-bottom:7px;}
+  .p-body b{color:var(--ink);}
+  .p-body table{border-collapse:collapse;width:100%;margin:14px 0;font-size:12.5px;}
+  .p-body th, .p-body td{border:1px solid var(--line);padding:6px 9px;text-align:center;font-family:'IBM Plex Mono',monospace;}
+  .p-body th{background:var(--paper-2);font-weight:600;}
+  .box{margin:16px 0;padding:14px 18px;border:1px solid var(--line);background:var(--paper-2);}
+  .box-concepts{border-left:4px solid var(--navy);} .box-concepts .box-title{color:var(--navy);}
+  .box-quotes{border-left:4px solid var(--gold);background:var(--gold-bg);} .box-quotes .box-title{color:var(--gold);}
+  .box-sig{border-left:4px solid var(--green);} .box-sig .box-title{color:var(--green);}
+  .box-title{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:9px;}
+  .concept{margin-bottom:9px;} .concept:last-child{margin-bottom:0;}
+  .concept .cterm{font-weight:700;font-size:13px;color:var(--ink);}
+  .concept .cdef{font-size:13px;color:var(--ink-soft);line-height:1.55;}
+  .quote{font-size:13.5px;font-style:italic;color:var(--ink);line-height:1.6;margin-bottom:8px;padding-left:12px;border-left:2px solid var(--gold);}
+  .quote:last-child{margin-bottom:0;}
+  .quote .qsrc{display:block;font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);margin-top:3px;}
+  .p-body .box p{margin-bottom:6px;font-size:13.5px;}
+  .navbtns{display:flex;justify-content:space-between;padding:16px 30px;border-top:1px solid var(--line);}
+  .navbtn{font-family:'IBM Plex Mono',monospace;font-size:11.5px;background:none;border:1px solid var(--ink);padding:8px 14px;cursor:pointer;color:var(--ink);}
+  .navbtn:hover{background:var(--ink);color:var(--paper-3);}
+  .navbtn:disabled{opacity:.3;cursor:default;} .navbtn:disabled:hover{background:none;color:var(--ink);}
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(33,29,22,.55);z-index:50;padding:40px 20px;overflow-y:auto;}
+  .modal-bg.open{display:block;}
+  .modal{max-width:920px;margin:0 auto;background:var(--paper-3);border:1px solid var(--ink);}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 26px;border-bottom:2px solid var(--ink);}
+  .modal-head h3{font-family:'Noto Serif',serif;font-size:20px;margin:0;}
+  .modal-close{background:none;border:1px solid var(--ink);width:30px;height:30px;cursor:pointer;font-size:15px;}
+  .modal-sub{padding:10px 26px 0;font-size:12.5px;color:var(--ink-faint);}
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:20px 26px 26px;}
+  .flashcard{perspective:1000px;height:130px;cursor:pointer;}
+  .fc-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;}
+  .flashcard.flipped .fc-inner{transform:rotateY(180deg);}
+  .fc-face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line);padding:14px;display:flex;align-items:center;justify-content:center;text-align:center;}
+  .fc-front{background:var(--navy);color:var(--paper-3);font-family:'Noto Serif',serif;font-weight:600;font-size:15px;}
+  .fc-back{background:var(--paper-2);transform:rotateY(180deg);font-size:12px;line-height:1.5;color:var(--ink-soft);}
+  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;line-height:1.6;}
+  @media (max-width:820px){ .layout{grid-template-columns:1fr;} .sidebar{position:static;} h1{font-size:21px;} .p-head, .p-body{padding-left:18px;padding-right:18px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">
+      <span>C.MÁC · TẬP 46 PHẦN II · CHƯƠNG VỀ TƯ BẢN, PHẦN THỨ BA (A) · ~62 TRANG</span>
+      <span class="progress" id="progressLabel">0/4 mục đã xem</span>
+    </div>
+    <div class="titlebar">
+      <div>
+        <h1>Sự Chuyển hóa Giá trị Thặng dư thành <em>Lợi nhuận</em></h1>
+        <p class="subtitle">Mở đầu Phần thứ ba — nơi giá trị thặng dư "biến hình" thành lợi nhuận trên bề mặt thị trường, và Mác trình bày lần đầu, bằng công thức số học chặt chẽ, quy luật tỷ suất lợi nhuận có xu hướng giảm sút.</p>
+      </div>
+      <button class="glossbtn" onclick="openGlossary()">⚑ BẢNG THUẬT NGỮ (12 flashcard)</button>
+    </div>
+  </header>
+
+  <div class="flow">
+    <div class="flow-label">Sơ đồ lập luận — bấm để đến mục tương ứng</div>
+    <div class="flow-row" id="flowRow"></div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar"></nav>
+    <div class="panel" id="panel"></div>
+  </div>
+
+  <footer>
+    Nguồn: C.Mác và Ph.Ăngghen Toàn tập, Tập 46, Phần II (bản dịch từ tiếng Nga, NXB Chính trị Quốc gia – Sự thật) · "Chương nói về Tư bản — Phần thứ ba: Tư bản với tính cách là nguồn mang lại những kết quả (lợi tức, lợi nhuận, chi phí sản xuất...), mục A) Sự chuyển hóa của giá trị thặng dư thành lợi nhuận" · Dashboard thứ 9 trong loạt Grundrisse · Mục B) "Những điểm bổ sung" (19 đoạn ghi chú rời, ~183 trang) sẽ là dashboard tiếp theo · Nội dung xác minh qua OCR toàn văn (246 trang đã xử lý cho toàn Phần thứ ba).
+  </footer>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-head"><h3>Bảng thuật ngữ cốt lõi</h3><button class="modal-close" onclick="closeGlossary()">✕</button></div>
+    <div class="modal-sub">Bấm vào thẻ để lật xem định nghĩa · 12 khái niệm xuyên suốt mục này</div>
+    <div class="card-grid" id="cardGrid"></div>
+  </div>
+</div>
+
+<script>
+const SECTIONS = [
+{ id:'s1', title:'1. Tỷ suất lợi nhuận và quy luật giảm sút', page:'~445–470', flagship:true,
+  teaser:'Một trong những phát hiện nổi tiếng nhất của Mác: lợi nhuận = giá trị thặng dư ĐO THEO TOÀN BỘ TƯ BẢN (không chỉ theo phần khả biến) — và chính cách đo này khiến tỷ suất lợi nhuận có xu hướng giảm khi tư bản cố định tăng lên tương đối.',
+  body:`
+  <h4>Lợi nhuận: giá trị thặng dư "biến hình" qua cách đo mới</h4>
+  <p>Mác mở Phần thứ ba bằng bước ngoặt khái niệm quan trọng: một khi tư bản được xem như "sự thống nhất của sản xuất và lưu thông", nó không còn đo giá trị mới tạo ra bằng thước đo THỰC (tỷ lệ lao động thặng dư/lao động cần thiết) — mà lấy CHÍNH BẢN THÂN MÌNH (tổng giá trị tư bản ứng trước) làm thước đo. <b>"Giá trị thặng dư được đo bằng giá trị của một tư bản được giả định... đó là lợi nhuận."</b> Công thức cô đọng: <b>"Sản phẩm của tư bản là lợi nhuận"</b> — và tỷ suất lợi nhuận = tỷ lệ giữa giá trị thặng dư với TOÀN BỘ giá trị tư bản (c+v), khác hẳn tỷ suất giá trị thặng dư (chỉ so với v).</p>
+  <h4>Cơ chế của quy luật giảm sút</h4>
+  <p>Đây là lập luận trung tâm: khi tư bản cố định (máy móc) tăng lên tương đối so với bộ phận trao đổi lấy lao động sống, thì — với cùng một tỷ suất giá trị thặng dư — <b>tỷ suất lợi nhuận tất yếu giảm đi</b>, vì mẫu số (tổng tư bản) tăng nhanh hơn tử số (giá trị thặng dư, vốn chỉ sinh ra từ phần khả biến). Mác phát biểu chính xác: <b>"Tư bản mà có sự tồn tại càng rộng thì giá trị mới được tạo ra càng ít so với giá trị có trước."</b></p>
+  <h4>Bảng số liệu: tỷ suất lợi nhuận giảm nhưng tổng lợi nhuận có thể tăng</h4>
+  <p>Mác minh họa bằng ví dụ số học sắc bén, phân biệt TỶ SUẤT lợi nhuận với TỔNG SỐ lợi nhuận:</p>
+  <table>
+    <tr><th>Tư bản</th><th>Tỷ suất lợi nhuận</th><th>Tổng lợi nhuận</th></tr>
+    <tr><td>100</td><td>10%</td><td>10</td></tr>
+    <tr><td>1.000</td><td>2%</td><td>20</td></tr>
+    <tr><td>1.000</td><td>1%</td><td>10</td></tr>
+    <tr><td>1.000</td><td>0,5%</td><td>5</td></tr>
+  </table>
+  <p>Từ bảng này, Mác rút ra công thức tổng quát: <b>nếu tỷ suất lợi nhuận giảm nhưng không giảm theo đúng tỷ lệ tăng của khối lượng tư bản, tổng lợi nhuận vẫn TĂNG</b> dù tỷ suất giảm; nếu tỷ suất giảm đúng theo tỷ lệ tăng khối lượng tư bản, tổng lợi nhuận giữ NGUYÊN; nếu tỷ suất giảm NHANH hơn tỷ lệ tăng khối lượng tư bản, tổng lợi nhuận cũng GIẢM theo. Đây chính là logic toán học đằng sau hiện tượng các nền kinh tế tư bản phát triển (tư bản khổng lồ) vẫn có thể tạo ra tổng lợi nhuận lớn dù tỷ suất lợi nhuận trên từng đồng vốn đã sụt giảm đáng kể.</p>
+  <h4>Trường hợp ngoại lệ: nông nghiệp</h4>
+  <p>Mác lưu ý một ngoại lệ quan trọng: quy luật giảm sút có thể KHÔNG áp dụng đầy đủ ở những lĩnh vực nơi tư bản "chỉ giành quyền lực trên hình thức" — như nông nghiệp, nơi độ phì nhiêu TỰ NHIÊN của đất có thể đóng vai trò tương tự sự tăng lên của tư bản cố định mà không đòi hỏi giảm lao động cần thiết tương ứng (ông dẫn ví dụ Hợp chúng quốc Hoa Kỳ với đất đai còn dồi dào, màu mỡ).</p>
+  `,
+  concepts:[
+    {t:'Lợi nhuận = GTTD đo theo toàn bộ tư bản', d:'Khác tỷ suất giá trị thặng dư (so với v), tỷ suất lợi nhuận đo giá trị thặng dư so với TOÀN BỘ tư bản ứng trước (c+v) — cách đo này tạo ra ảo giác lợi nhuận đến từ "toàn bộ tư bản" thay vì chỉ từ lao động sống.'},
+    {t:'Quy luật tỷ suất lợi nhuận giảm sút', d:'Khi tư bản cố định tăng tương đối so với phần trao đổi lấy lao động sống, tỷ suất lợi nhuận có xu hướng giảm — dù giá trị thặng dư thực tế và tổng lợi nhuận vẫn có thể tăng.'},
+    {t:'Phân biệt tỷ suất lợi nhuận và tổng số lợi nhuận', d:'Hai đại lượng độc lập: tỷ suất có thể giảm trong khi tổng số vẫn tăng (nếu khối lượng tư bản tăng nhanh hơn tốc độ giảm tỷ suất) — công thức toán học chính xác được Mác trình bày bằng ví dụ số.'},
+  ],
+  quotes:[
+    {q:'"Sản phẩm của tư bản là lợi nhuận."', s:'~tr.448'},
+    {q:'"Tư bản mà có sự tồn tại càng rộng thì giá trị mới được tạo ra càng ít so với giá trị có trước."', s:'~tr.450'},
+  ],
+  sig:'Đây là bản trình bày sớm nhất, chi tiết nhất bằng công thức số học của "quy luật tỷ suất lợi nhuận có xu hướng giảm sút" — một trong những học thuyết gây tranh cãi và ảnh hưởng nhất của Mác, sẽ được hệ thống hóa đầy đủ thành Phần III, Quyển III "Tư bản luận" (1894, xuất bản sau khi Mác mất, do Engels biên tập).'
+},
+{ id:'s2', title:'2. Tư bản và thu nhập. Chi phí sản xuất', page:'~470–482',
+  teaser:'Lợi nhuận vừa là hình thái PHÂN PHỐI (thu nhập nhà tư bản sống bằng) vừa là hình thái SẢN XUẤT (nguồn tư bản phụ thêm) — song song hoàn toàn với tiền công đối với công nhân. Mác phê phán J.S. Mill vì không hiểu cả hai.',
+  body:`
+  <h4>Tư bản như nguồn thu nhập — nhà tư bản "phải sống"</h4>
+  <p>Mác nối mạch: nhà tư bản không sống bằng lao động của chính mình mà sống bằng LỢI NHUẬN — tức bằng lao động của người khác mà anh ta chiếm hữu. Đặc điểm đáng chú ý của tư bản (khác tiền trong lưu thông giản đơn): tư bản CÓ THỂ tiêu dùng một phần "thu nhập" (lợi nhuận) mà vẫn không thôi LÀ tư bản — trong khi tiền, nếu bị chi tiêu, sẽ mất tư cách "hình thái của cải phổ biến". Mác châm biếm: tiền phải "say mê sự khổ hạnh" để giữ được vai trò ấy.</p>
+  <h4>Lợi nhuận: vừa là quan hệ phân phối, vừa là quan hệ sản xuất</h4>
+  <p>Đây là điểm lý luận cốt lõi, đối xứng hoàn hảo với tiền công: lợi nhuận biểu hiện ra là HÌNH THỨC PHÂN PHỐI (thu nhập nhà tư bản tiêu dùng) — nhưng vì tư bản chỉ có thể tăng lên bằng cách CHUYỂN HÓA lợi nhuận trở lại thành tư bản phụ thêm, lợi nhuận đồng thời cũng là HÌNH THỨC SẢN XUẤT. Hoàn toàn tương tự: tiền công, xét từ góc độ tư bản, chỉ là quan hệ SẢN XUẤT (chi phí đầu vào), nhưng xét từ góc độ công nhân, đồng thời là quan hệ PHÂN PHỐI (thu nhập để sống). Đây chính là ứng dụng cụ thể của luận điểm "phân phối là mặt trái của sản xuất" đã lập ở Lời nói đầu 1857.</p>
+  <h4>Phê phán J.S. Mill: không hiểu cả sản xuất lẫn phân phối</h4>
+  <p>Mác công kích trực tiếp John Stuart Mill vì coi <b>quan hệ sản xuất tư sản là VĨNH CỬU trong khi coi các hình thức phân phối của chính những quan hệ ấy là có tính LỊCH SỬ</b> — một sự tách rời phi lý, vì (như vừa chứng minh) phân phối và sản xuất luôn gắn bó nội tại, không thể tách hình thái này ra khỏi hình thái kia.</p>
+  <h4>Trích dẫn Sismondi về trao đổi giản đơn</h4>
+  <p>Mác dẫn Sismondi (<i>Nouveaux Principes d'Économie politique</i>, 1827) để củng cố luận điểm: "trao đổi luôn luôn giả định sự có mặt hai loại giá trị... nhưng thuộc tính của TƯ BẢN và của THU NHẬP không phải là đặc trưng của đối tượng được đem trao đổi" — mà thuộc về chủ sở hữu của nó. Từ đó Mác kết luận: không thể dùng quan hệ trao đổi giản đơn để giải thích thu nhập — thuộc tính "tư bản hay thu nhập" của một giá trị do những quan hệ NẰM NGOÀI trao đổi giản đơn quyết định.</p>
+  `,
+  concepts:[
+    {t:'Lợi nhuận vừa là phân phối vừa là sản xuất', d:'Song song hoàn hảo với tiền công: lợi nhuận là thu nhập nhà tư bản tiêu dùng (phân phối) NHƯNG cũng là nguồn tư bản phụ thêm khi tái đầu tư (sản xuất) — hai mặt không thể tách rời của cùng một phạm trù.'},
+    {t:'Phê phán J.S. Mill', d:'Mill sai khi coi quan hệ sản xuất tư sản là vĩnh cửu nhưng hình thức phân phối của nó là lịch sử — tách rời phi lý hai mặt vốn gắn bó nội tại với nhau.'},
+  ],
+  quotes:[
+    {q:'Tiền phải "say mê sự khổ hạnh" để giữ vai trò hình thái phổ biến của của cải.', s:'~tr.471'},
+  ],
+  sig:'Mục này áp dụng trực tiếp khung lý luận "sản xuất quyết định phân phối" đã lập ở Lời nói đầu 1857 vào phân tích cụ thể phạm trù lợi nhuận — chứng minh tính nhất quán phương pháp luận xuyên suốt của Mác từ văn bản mở đầu tới tận phần cuối của Grundrisse.'
+},
+{ id:'s3', title:'3. Máy móc, giá trị và tổng kết luận điểm về giá trị thặng dư', page:'~482–493',
+  teaser:'Mục ngắn kết nối lại chủ đề máy móc (đã bàn sâu ở "Fragment on Machines") với khung tính toán lợi nhuận — máy móc tự nó không "tạo ra" giá trị mà chỉ chuyển giá trị theo mức hao mòn, dù nó làm TĂNG năng suất và GIẢM giá trị đơn vị sản phẩm.',
+  body:`
+  <h4>Máy móc không tự sinh giá trị — chỉ chuyển giá trị</h4>
+  <p>Mác nhắc lại và củng cố nguyên lý đã lập từ Phần thứ nhất: máy móc, dù làm TĂNG khối lượng sản phẩm và NĂNG SUẤT lao động một cách ấn tượng, tự bản thân nó không tạo ra giá trị mới — nó chỉ chuyển giá trị của chính nó (đã kết tinh từ lao động chế tạo ra nó) vào sản phẩm theo mức hao mòn. Nguồn giá trị mới duy nhất vẫn là lao động sống, dù máy móc làm tăng NĂNG SUẤT của lao động sống ấy lên gấp bội.</p>
+  <h4>Ý nghĩa của máy móc trong khung tính lợi nhuận</h4>
+  <p>Nối lại với mục 1, Mác chỉ ra: chính vì máy móc thuộc bộ phận TƯ BẢN BẤT BIẾN (không tự sinh giá trị mới nhưng vẫn nằm trong tổng số tư bản ứng trước dùng để tính tỷ suất lợi nhuận), sự đầu tư ngày càng lớn vào máy móc là nguyên nhân trực tiếp của xu hướng giảm tỷ suất lợi nhuận đã phân tích ở mục 1 — dù xét về giá trị SỬ DỤNG (năng suất, khối lượng sản phẩm), máy móc là biểu hiện của tiến bộ vượt bậc.</p>
+  <h4>Tóm tắt những luận điểm chung về giá trị thặng dư</h4>
+  <p>Mục này khép lại bằng một đoạn tổng kết ngắn, hệ thống hóa lại các luận điểm cốt lõi về giá trị thặng dư đã trình bày rải rác từ Phần thứ nhất đến đây — chuẩn bị nền tảng khái niệm đầy đủ cho mục 4 tiếp theo (thay đổi tương quan các bộ phận cấu thành tư bản), vốn sẽ đi sâu hơn vào cơ chế cụ thể của sự thay đổi ấy.</p>
+  `,
+  concepts:[
+    {t:'Máy móc không tự sinh giá trị, chỉ chuyển giá trị', d:'Nguyên lý nhất quán xuyên suốt: máy móc tăng năng suất/khối lượng sản phẩm nhưng KHÔNG tự tạo giá trị mới — chỉ lao động sống mới làm được điều đó; máy móc chỉ chuyển giá trị sẵn có vào sản phẩm theo hao mòn.'},
+    {t:'Máy móc như nguyên nhân trực tiếp của xu hướng giảm tỷ suất lợi nhuận', d:'Vì máy móc thuộc tư bản bất biến (không tự sinh giá trị mới), đầu tư ngày càng lớn vào máy móc trực tiếp làm tăng mẫu số trong công thức tỷ suất lợi nhuận, góp phần vào xu hướng giảm sút đã lập ở mục 1.'},
+  ],
+  quotes:[],
+  sig:'Mục này là bản lề nối liền hai chủ đề lớn của Grundrisse: "Fragment on Machines" (khía cạnh giá trị SỬ DỤNG/công nghệ của máy móc, đã bàn ở mục E Phần thứ hai) và quy luật tỷ suất lợi nhuận giảm sút (khía cạnh GIÁ TRỊ/kinh tế của cùng hiện tượng) — cho thấy hai phân tích tưởng chừng tách biệt thực ra là hai mặt của cùng một quá trình lịch sử.'
+},
+{ id:'s4', title:'4. Sự thay đổi trong tương quan giữa các bộ phận tư bản', page:'~493–507', flagship:true,
+  teaser:'Kết luận mục A): phân tích chi tiết cơ chế qua đó tăng năng suất lao động làm thay đổi tỷ lệ giữa nguyên liệu-công cụ-lao động trong cấu trúc tư bản — với ví dụ số học cụ thể minh họa (tư bản 100 chia 2/4 nguyên liệu, 1/4 công cụ, 1/4 lao động).',
+  body:`
+  <h4>Tăng năng suất "miễn phí" nhờ phân công và kết hợp lao động</h4>
+  <p>Mác mở mục bằng quan sát quan trọng: sức sản xuất tăng lên MỘT CÁCH TỰ NHIÊN trong sản xuất quy mô lớn nhờ phân công lao động và sự kết hợp lao động (tiết kiệm chi phí sưởi ấm, nhà xưởng dùng chung...) — <b>tư bản không phải trả thêm tiền gì mà vẫn có được sức sản xuất tăng lên ấy</b>. Đây là "quà tặng miễn phí" của tổ chức lao động tập thể mà tư bản chiếm hữu mà không phải trả giá tương ứng.</p>
+  <h4>Trường hợp năng suất tăng đồng đều ở mọi khâu — không thay đổi tỷ lệ</h4>
+  <p>Mác phân tích trường hợp đặc biệt: nếu năng suất tăng ĐỒNG THỜI ở mọi khâu liên quan (sản xuất nguyên liệu, tư liệu sản xuất, tư liệu sinh hoạt) theo cùng tỷ lệ, thì tương quan giữa các bộ phận cấu thành tư bản sẽ KHÔNG thay đổi — ví dụ cụ thể: nếu năng suất dệt vải, kéo sợi VÀ trồng lanh đều tăng cùng lúc, lượng nguyên liệu cần dùng cho một đơn vị vải vẫn tỷ lệ tương ứng như cũ.</p>
+  <h4>Trường hợp khai khoáng: đặc thù không cần nguyên liệu</h4>
+  <p>Mác lưu ý một ngành có động lực riêng: trong công nghiệp khai thác (khai khoáng), không cần nguyên liệu để chế biến — muốn tăng sản lượng, thậm chí không cần tăng số công cụ, chỉ cần TẬP TRUNG lao động trước đây làm riêng lẻ (hàng trăm người) thành lao động TẬP THỂ có tổ chức.</p>
+  <h4>Ví dụ số học: tư bản 100 = 2/4 nguyên liệu + 1/4 công cụ + 1/4 lao động</h4>
+  <p>Mác dựng mô hình cụ thể để phân tích trường hợp năng suất chỉ tăng ở MỘT khâu (lao động sống): giả sử tư bản 100 phân bổ theo tỷ lệ nguyên liệu 2/4, công cụ 1/4, lao động 1/4 — nếu năng suất của riêng lao động sống mới cộng vào được nâng lên (nhờ kỹ năng, tổ chức tốt hơn, không cần thêm máy móc), thì có thể chi phí một bộ phận tư bản NHỎ HƠN vào lao động sống mà vẫn đạt cùng sản lượng — tạo ra sự THAY ĐỔI trong tương quan các bộ phận cấu thành: tỷ trọng "lao động" giảm, tỷ trọng "nguyên liệu+công cụ" (tương đối) tăng lên — đây chính là cơ chế cụ thể, ở cấp độ vi mô, của xu hướng tăng cấu tạo hữu cơ tư bản đã phân tích trừu tượng hơn ở các mục trước.</p>
+  <h4>Tăng dân số là điều kiện cần cho cả hai hình thức giá trị thặng dư</h4>
+  <p>Mác kết mục bằng lưu ý quan trọng: cả hai hình thức lao động thặng dư (tuyệt đối và tương đối, đã lập ở Phần thứ nhất) đều cần <b>tăng dân số</b> làm điều kiện — tăng nhân khẩu LAO ĐỘNG cho hình thức tuyệt đối, tăng nhân khẩu NÓI CHUNG cho hình thức tương đối (vì hình thức này đòi hỏi phát triển khoa học, và nhân khẩu là nguồn của cải/nhân lực khoa học chủ yếu).</p>
+  `,
+  concepts:[
+    {t:'Tăng năng suất "miễn phí" từ tổ chức lao động tập thể', d:'Phân công và kết hợp lao động (tiết kiệm chi phí chung như sưởi ấm, nhà xưởng) làm tăng năng suất mà tư bản không phải trả thêm — "quà tặng" từ tổ chức xã hội của lao động mà tư bản chiếm hữu miễn phí.'},
+    {t:'Ví dụ số học: tư bản 100 = 2/4+1/4+1/4', d:'Mô hình cụ thể minh họa cơ chế: khi năng suất riêng lao động sống tăng (không cần thêm máy móc), tỷ trọng "lao động" trong tổng tư bản giảm tương đối — cơ chế vi mô của xu hướng tăng cấu tạo hữu cơ tư bản.'},
+    {t:'Tăng dân số là điều kiện cho cả hai hình thức GTTD', d:'Giá trị thặng dư tuyệt đối cần tăng nhân khẩu lao động; giá trị thặng dư tương đối cần tăng nhân khẩu nói chung (nguồn phát triển khoa học).'},
+  ],
+  quotes:[],
+  sig:'Mục kết luận này khép lại mục A) bằng việc đưa xu hướng tăng cấu tạo hữu cơ tư bản — đã trình bày trừu tượng ở các phần trước — xuống cấp độ CƠ CHẾ CỤ THỂ, với ví dụ số học chính xác, chuẩn bị hoàn chỉnh cho phần "B) Những điểm bổ sung" tiếp theo, nơi Mác tập hợp hàng loạt ghi chú rời rạc về tiền tệ, thuộc địa, tín dụng và lợi tức.'
+},
+];
+
+const GLOSSARY = [
+  {t:'Lợi nhuận = GTTD đo theo toàn bộ tư bản', d:'Tỷ suất lợi nhuận đo giá trị thặng dư so với TOÀN BỘ tư bản (c+v), khác tỷ suất GTTD (chỉ so với v) — tạo ảo giác lợi nhuận đến từ toàn bộ tư bản.'},
+  {t:'Quy luật tỷ suất lợi nhuận giảm sút', d:'Khi tư bản cố định tăng tương đối so với phần trả cho lao động sống, tỷ suất lợi nhuận có xu hướng giảm dù giá trị thặng dư thực và tổng lợi nhuận vẫn có thể tăng.'},
+  {t:'Phân biệt tỷ suất và tổng số lợi nhuận', d:'Hai đại lượng độc lập — tỷ suất có thể giảm trong khi tổng số vẫn tăng, tùy tốc độ tương đối giữa giảm tỷ suất và tăng khối lượng tư bản.'},
+  {t:'Ngoại lệ nông nghiệp', d:'Độ phì tự nhiên của đất có thể đóng vai trò như tăng tư bản cố định mà không đòi hỏi giảm lao động cần thiết tương ứng — làm chậm xu hướng giảm tỷ suất lợi nhuận.'},
+  {t:'Lợi nhuận vừa là phân phối vừa là sản xuất', d:'Song song với tiền công: lợi nhuận là thu nhập nhà tư bản tiêu dùng (phân phối) nhưng cũng là nguồn tư bản phụ thêm khi tái đầu tư (sản xuất).'},
+  {t:'Phê phán J.S. Mill', d:'Mill sai khi coi quan hệ sản xuất tư sản vĩnh cửu nhưng hình thức phân phối của nó có tính lịch sử — tách rời phi lý hai mặt gắn bó nội tại.'},
+  {t:'Sismondi về trao đổi giản đơn', d:'"Thuộc tính của tư bản/thu nhập không phải đặc trưng của đối tượng trao đổi" mà thuộc về chủ sở hữu — không thể giải thích thu nhập chỉ bằng trao đổi giản đơn.'},
+  {t:'Máy móc không tự sinh giá trị', d:'Máy móc tăng năng suất/sản lượng nhưng không tự tạo giá trị mới — chỉ chuyển giá trị sẵn có vào sản phẩm theo mức hao mòn.'},
+  {t:'Máy móc là nguyên nhân trực tiếp giảm tỷ suất lợi nhuận', d:'Vì thuộc tư bản bất biến, đầu tư máy móc ngày càng lớn trực tiếp làm tăng mẫu số trong công thức tỷ suất lợi nhuận.'},
+  {t:'Tăng năng suất "miễn phí" từ tổ chức lao động', d:'Phân công/kết hợp lao động làm tăng năng suất mà tư bản không phải trả thêm — quà tặng từ tổ chức xã hội của lao động.'},
+  {t:'Ví dụ số học tư bản 100 (2/4+1/4+1/4)', d:'Mô hình minh họa: khi năng suất riêng lao động sống tăng, tỷ trọng "lao động" trong tổng tư bản giảm tương đối — cơ chế vi mô của tăng cấu tạo hữu cơ tư bản.'},
+  {t:'Tăng dân số là điều kiện cho cả hai hình thức GTTD', d:'GTTD tuyệt đối cần tăng nhân khẩu lao động; GTTD tương đối cần tăng nhân khẩu nói chung (nguồn phát triển khoa học).'},
+];
+
+let currentId = SECTIONS[0].id;
+let readSet = new Set();
+
+function buildFlow(){
+  const row = document.getElementById('flowRow');
+  row.innerHTML = '';
+  SECTIONS.forEach((s,i)=>{
+    const pill = document.createElement('span');
+    pill.className = 'flow-pill' + (s.id===currentId?' active':'');
+    pill.textContent = s.title.replace(/^\d+\.\s*/,'');
+    pill.onclick = ()=>goTo(s.id);
+    row.appendChild(pill);
+    if(i < SECTIONS.length-1){
+      const arrow = document.createElement('span');
+      arrow.className = 'flow-arrow';
+      arrow.textContent = '→';
+      row.appendChild(arrow);
+    }
+  });
+}
+
+function buildSidebar(){
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = '';
+  const grpDiv = document.createElement('div');
+  grpDiv.className = 'grp';
+  grpDiv.innerHTML = `<div class="grp-title">A) Chuyển hóa GTTD thành lợi nhuận<span class="grp-pages"> tr.445–507</span></div>`;
+  SECTIONS.forEach(s=>{
+    const btn = document.createElement('button');
+    btn.className = 'navitem' + (s.id===currentId?' active':'') + (readSet.has(s.id)?' read':'');
+    btn.innerHTML = `${s.title}<span class="np">tr.${s.page}</span>`;
+    btn.onclick = ()=>goTo(s.id);
+    grpDiv.appendChild(btn);
+  });
+  sb.appendChild(grpDiv);
+}
+
+function renderPanel(){
+  const s = SECTIONS.find(x=>x.id===currentId);
+  const idx = SECTIONS.findIndex(x=>x.id===currentId);
+  readSet.add(currentId);
+  document.getElementById('progressLabel').textContent = readSet.size + '/' + SECTIONS.length + ' mục đã xem';
+
+  let conceptsHtml = '';
+  if(s.concepts && s.concepts.length){
+    conceptsHtml = `<div class="box box-concepts"><div class="box-title">Khái niệm cốt lõi</div>` +
+      s.concepts.map(c=>`<div class="concept"><span class="cterm">${c.t}</span> — <span class="cdef">${c.d}</span></div>`).join('') +
+      `</div>`;
+  }
+  let quotesHtml = '';
+  if(s.quotes && s.quotes.length){
+    quotesHtml = `<div class="box box-quotes"><div class="box-title">Trích dẫn tiêu biểu</div>` +
+      s.quotes.map(q=>`<div class="quote">${q.q}<span class="qsrc">${q.s}</span></div>`).join('') +
+      `</div>`;
+  }
+  let sigHtml = s.sig ? `<div class="box box-sig"><div class="box-title">Ý nghĩa lý luận</div><p>${s.sig}</p></div>` : '';
+
+  document.getElementById('panel').innerHTML = `
+    <div class="p-head">
+      <div class="p-kicker">${s.flagship?'★ Mục trọng tâm · ':''}Tr. ${s.page}</div>
+      <h2>${s.title}</h2>
+      <p class="p-teaser">${s.teaser}</p>
+    </div>
+    <div class="p-body">
+      ${s.body}
+      ${conceptsHtml}
+      ${quotesHtml}
+      ${sigHtml}
+    </div>
+    <div class="navbtns">
+      <button class="navbtn" id="prevBtn" ${idx===0?'disabled':''}>← ${idx>0?SECTIONS[idx-1].title:''}</button>
+      <button class="navbtn" id="nextBtn" ${idx===SECTIONS.length-1?'disabled':''}>${idx<SECTIONS.length-1?SECTIONS[idx+1].title:''} →</button>
+    </div>
+  `;
+  if(idx>0) document.getElementById('prevBtn').onclick = ()=>goTo(SECTIONS[idx-1].id);
+  if(idx<SECTIONS.length-1) document.getElementById('nextBtn').onclick = ()=>goTo(SECTIONS[idx+1].id);
+}
+
+function goTo(id){
+  currentId = id;
+  buildFlow();
+  buildSidebar();
+  renderPanel();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function buildGlossary(){
+  const grid = document.getElementById('cardGrid');
+  grid.innerHTML = '';
+  GLOSSARY.forEach((g)=>{
+    const card = document.createElement('div');
+    card.className = 'flashcard';
+    card.innerHTML = `<div class="fc-inner">
+      <div class="fc-face fc-front">${g.t}</div>
+      <div class="fc-face fc-back">${g.d}</div>
+    </div>`;
+    card.onclick = ()=>card.classList.toggle('flipped');
+    grid.appendChild(card);
+  });
+}
+
+function openGlossary(){ document.getElementById('modalBg').classList.add('open'); }
+function closeGlossary(){ document.getElementById('modalBg').classList.remove('open'); }
+document.getElementById('modalBg').addEventListener('click', (e)=>{
+  if(e.target.id==='modalBg') closeGlossary();
+});
+
+buildFlow();
+buildSidebar();
+renderPanel();
+buildGlossary();
+</script>
+</body>
+</html>

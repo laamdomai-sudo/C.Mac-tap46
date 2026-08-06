@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chương về Tư bản — Phần I — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #EDE6D2; --paper-2: #E4DAC0; --paper-3: #F7F2E6;
+    --ink: #211D16; --ink-soft: #5B5344; --ink-faint: #8A8168;
+    --red: #8C2F26; --navy: #223652; --gold: #8A6A24; --gold-bg: #F1E6C6; --green: #3F5A3D;
+    --line: #C9BEA0; --line-soft: #DCD3B9;
+    --shadow: 0 3px 14px rgba(33,29,22,0.10);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1240px;margin:0 auto;padding:26px 22px 90px;}
+  header{border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:18px;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--red);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+  .titlebar{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;}
+  h1{font-family:'Noto Serif',serif;font-weight:700;font-size:30px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em;}
+  h1 em{font-style:italic;color:var(--red);}
+  .subtitle{font-size:14px;color:var(--ink-soft);margin:0;max-width:640px;line-height:1.5;}
+  .glossbtn{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.03em;background:var(--ink);color:var(--paper-3);border:none;padding:10px 16px;cursor:pointer;white-space:nowrap;}
+  .glossbtn:hover{background:var(--red);}
+  .progress{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);}
+  .flow{margin:20px 0 24px;}
+  .flow-label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-faint);margin-bottom:8px;}
+  .flow-row{display:flex;flex-wrap:wrap;gap:6px;}
+  .flow-pill{font-family:'IBM Plex Mono',monospace;font-size:11px;border:1px solid var(--line);background:var(--paper-3);padding:6px 10px;cursor:pointer;color:var(--ink-soft);transition:all .12s ease;}
+  .flow-pill:hover{border-color:var(--ink);color:var(--ink);}
+  .flow-pill.active{background:var(--ink);color:var(--paper-3);border-color:var(--ink);}
+  .flow-arrow{color:var(--ink-faint);align-self:center;font-size:11px;}
+  .layout{display:grid;grid-template-columns:250px 1fr;gap:22px;align-items:start;}
+  .sidebar{position:sticky;top:16px;}
+  .grp{margin-bottom:14px;}
+  .grp-title{font-family:'Noto Serif',serif;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);padding:6px 0;border-bottom:1px solid var(--ink);margin-bottom:4px;}
+  .grp-pages{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);font-weight:400;text-transform:none;letter-spacing:0;}
+  .navitem{display:block;width:100%;text-align:left;background:none;border:none;padding:7px 8px;font-family:'Inter',sans-serif;font-size:12.5px;color:var(--ink-soft);cursor:pointer;border-left:3px solid transparent;line-height:1.35;}
+  .navitem:hover{background:var(--paper-2);color:var(--ink);}
+  .navitem.active{background:var(--paper-3);border-left-color:var(--red);color:var(--ink);font-weight:600;box-shadow:var(--shadow);}
+  .navitem .np{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--ink-faint);display:block;margin-top:1px;}
+  .navitem.read::before{content:"✓ ";color:var(--green);font-weight:700;}
+  .panel{background:var(--paper-3);border:1px solid var(--line);box-shadow:var(--shadow);}
+  .p-head{padding:22px 30px 18px;border-bottom:2px solid var(--ink);}
+  .p-kicker{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+  .p-head h2{font-family:'Noto Serif',serif;font-size:23px;margin:0 0 8px;line-height:1.2;}
+  .p-teaser{font-size:14.5px;color:var(--ink-soft);line-height:1.6;margin:0;max-width:760px;}
+  .p-body{padding:22px 30px 34px;max-width:800px;}
+  .p-body h4{font-family:'Noto Serif',serif;font-size:16px;font-weight:700;margin:26px 0 10px;padding-top:14px;border-top:1px solid var(--line-soft);color:var(--ink);}
+  .p-body h4:first-child{margin-top:0;padding-top:0;border-top:none;}
+  .p-body p{font-size:14px;line-height:1.75;color:var(--ink);margin:0 0 13px;}
+  .p-body ul, .p-body ol{margin:0 0 13px;padding-left:20px;}
+  .p-body li{font-size:14px;line-height:1.7;color:var(--ink);margin-bottom:7px;}
+  .p-body b{color:var(--ink);}
+  .p-body table{border-collapse:collapse;width:100%;margin:14px 0;font-size:12.5px;}
+  .p-body th, .p-body td{border:1px solid var(--line);padding:6px 9px;text-align:center;font-family:'IBM Plex Mono',monospace;}
+  .p-body th{background:var(--paper-2);font-weight:600;}
+  .box{margin:16px 0;padding:14px 18px;border:1px solid var(--line);background:var(--paper-2);}
+  .box-concepts{border-left:4px solid var(--navy);} .box-concepts .box-title{color:var(--navy);}
+  .box-quotes{border-left:4px solid var(--gold);background:var(--gold-bg);} .box-quotes .box-title{color:var(--gold);}
+  .box-sig{border-left:4px solid var(--green);} .box-sig .box-title{color:var(--green);}
+  .box-title{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:9px;}
+  .concept{margin-bottom:9px;} .concept:last-child{margin-bottom:0;}
+  .concept .cterm{font-weight:700;font-size:13px;color:var(--ink);}
+  .concept .cdef{font-size:13px;color:var(--ink-soft);line-height:1.55;}
+  .quote{font-size:13.5px;font-style:italic;color:var(--ink);line-height:1.6;margin-bottom:8px;padding-left:12px;border-left:2px solid var(--gold);}
+  .quote:last-child{margin-bottom:0;}
+  .quote .qsrc{display:block;font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);margin-top:3px;}
+  .p-body .box p{margin-bottom:6px;font-size:13.5px;}
+  .navbtns{display:flex;justify-content:space-between;padding:16px 30px;border-top:1px solid var(--line);}
+  .navbtn{font-family:'IBM Plex Mono',monospace;font-size:11.5px;background:none;border:1px solid var(--ink);padding:8px 14px;cursor:pointer;color:var(--ink);}
+  .navbtn:hover{background:var(--ink);color:var(--paper-3);}
+  .navbtn:disabled{opacity:.3;cursor:default;} .navbtn:disabled:hover{background:none;color:var(--ink);}
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(33,29,22,.55);z-index:50;padding:40px 20px;overflow-y:auto;}
+  .modal-bg.open{display:block;}
+  .modal{max-width:920px;margin:0 auto;background:var(--paper-3);border:1px solid var(--ink);}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 26px;border-bottom:2px solid var(--ink);}
+  .modal-head h3{font-family:'Noto Serif',serif;font-size:20px;margin:0;}
+  .modal-close{background:none;border:1px solid var(--ink);width:30px;height:30px;cursor:pointer;font-size:15px;}
+  .modal-sub{padding:10px 26px 0;font-size:12.5px;color:var(--ink-faint);}
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:20px 26px 26px;}
+  .flashcard{perspective:1000px;height:130px;cursor:pointer;}
+  .fc-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;}
+  .flashcard.flipped .fc-inner{transform:rotateY(180deg);}
+  .fc-face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line);padding:14px;display:flex;align-items:center;justify-content:center;text-align:center;}
+  .fc-front{background:var(--navy);color:var(--paper-3);font-family:'Noto Serif',serif;font-weight:600;font-size:15px;}
+  .fc-back{background:var(--paper-2);transform:rotateY(180deg);font-size:12px;line-height:1.5;color:var(--ink-soft);}
+  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;line-height:1.6;}
+  @media (max-width:820px){ .layout{grid-template-columns:1fr;} .sidebar{position:static;} h1{font-size:23px;} .p-head, .p-body{padding-left:18px;padding-right:18px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">
+      <span>C.MÁC · TẬP 46 PHẦN I · TOÀN TẬP C.MÁC VÀ PH.ĂNGGHEN · ~265 TRANG · VIẾT CUỐI 1857–ĐẦU 1858</span>
+      <span class="progress" id="progressLabel">0/14 mục đã xem</span>
+    </div>
+    <div class="titlebar">
+      <div>
+        <h1>Chương về Tư bản <em>— Phần I</em></h1>
+        <p class="subtitle">Quá trình sản xuất của tư bản — nơi Mác lần đầu tiên trình bày hệ thống lý luận giá trị thặng dư, khái niệm tư bản bất biến/khả biến, và phân biệt lao động thặng dư tuyệt đối/tương đối.</p>
+      </div>
+      <button class="glossbtn" onclick="openGlossary()">⚑ BẢNG THUẬT NGỮ (20 flashcard)</button>
+    </div>
+  </header>
+
+  <div class="flow">
+    <div class="flow-label">Sơ đồ lập luận — bấm để đến mục tương ứng</div>
+    <div class="flow-row" id="flowRow"></div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar"></nav>
+    <div class="panel" id="panel"></div>
+  </div>
+
+  <footer>
+    Nguồn: C.Mác và Ph.Ăngghen Toàn tập, Tập 46, Phần I (bản dịch từ tiếng Nga, NXB Chính trị Quốc gia – Sự thật) · "Chương nói về Tư bản — Phần thứ nhất: Quá trình sản xuất của tư bản", viết cuối 1857–đầu 1858, thuộc bản thảo Grundrisse der Kritik der politischen Oekonomie · Đây là bản sơ thảo lần thứ nhất của bộ "Tư bản" — nơi khái niệm giá trị thặng dư, tư bản bất biến/khả biến (ký hiệu c/v sau này) lần đầu được hệ thống hóa · Số trang là ước lượng theo vị trí trong file · Nội dung xác minh qua toàn văn bản dịch tiếng Việt trích xuất trực tiếp từ file gốc.
+  </footer>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-head"><h3>Bảng thuật ngữ cốt lõi</h3><button class="modal-close" onclick="closeGlossary()">✕</button></div>
+    <div class="modal-sub">Bấm vào thẻ để lật xem định nghĩa · 20 khái niệm xuyên suốt Phần thứ nhất "Chương về Tư bản"</div>
+    <div class="card-grid" id="cardGrid"></div>
+  </div>
+</div>
+
+<script>
+const SECTIONS = [
+{ id:'a1', grp:'gA', title:'A1. Bình đẳng và tự do tư sản', page:'~262–280',
+  teaser:'Chương mở đầu bằng nghịch lý: trong lưu thông giản đơn, mọi chủ thể trao đổi đều tuyệt đối bình đẳng và tự do — chính hình thức "vô can biệt" này sau đó sẽ bị đảo lộn khi bước sang quan hệ tư bản-lao động.',
+  body:`
+  <h4>Vì sao "tiền tự nó" khó nhận thức</h4>
+  <p>Mác mở chương bằng nhận xét phương pháp luận: khoa kinh tế chính trị luôn lúng túng trước khái niệm tiền vì quan hệ xã hội — quan hệ xác định giữa các cá nhân — lại biểu hiện ra dưới dạng kim loại, đá, "vật thuần túy mang tính thể chất". <b>"Bản thân vàng và bạc tự nó không phải là tiền. Thiên nhiên không tạo ra tiền."</b> Ông dẫn chứng: ở Peru và Mê-hi-cô trước khi bị chinh phục, vàng bạc được dùng làm đồ trang sức nhưng KHÔNG được dùng làm tiền, dù đã có một hệ thống sản xuất phát triển — chứng minh chức năng tiền của kim loại chỉ là kết quả của một quá trình xã hội, không phải thuộc tính tự nhiên.</p>
+  <h4>Phê phán mưu toan "cải cách tiền tệ" (nhắc lại đòn với Pru-đông)</h4>
+  <p>Mác dùng hình ảnh châm biếm nổi tiếng: những nhà cải cách muốn "đánh vào tiền" để xóa bỏ đối kháng xã hội cũng như <b>"đấm vào cái bị mà lại tưởng là mình nhằm trúng vào con lừa"</b> — chừng nào con lừa (tức quan hệ sản xuất) chưa cảm thấy đau thì chỉ cái bị (tiền, hình thức bên ngoài) chịu đòn.</p>
+  <h4>Bình đẳng và tự do là thuộc tính CÓ THẬT của lưu thông giản đơn</h4>
+  <p>Đây là luận điểm quan trọng nhất mở đầu chương: trong lưu thông giản đơn — nơi hàng hóa/lao động chỉ được xác định như những giá trị trao đổi — mọi chủ thể trao đổi đều <b>tuyệt đối bình đẳng</b>: "giữa những chủ thể ấy thậm chí không có một sự dị biệt nào." Mọi khác biệt (nếu có lừa gạt) chỉ là "sự trớ trêu của thiên nhiên", thuần túy cá nhân, không liên quan đến bản chất quan hệ kinh tế. Mác nhấn mạnh: đây <i>không phải</i> là ảo tưởng — bình đẳng và tự do THỰC SỰ tồn tại ở cấp độ hình thức của lưu thông giản đơn. Vấn đề (sẽ triển khai ở các mục sau) là hình thức bình đẳng/tự do này che giấu điều gì khi ta bước sang cấp độ cụ thể hơn — trao đổi giữa tư bản và lao động.</p>
+  <h4>Phê phán Ba-xti-a: "quy mọi phạm trù kinh tế về một cái duy nhất"</h4>
+  <p>Chương khép mục bằng đòn phê phán dài nhắm vào Frédéric Bastiat — người Mác gọi là "đại biểu cổ điển của môn kinh tế chính trị cận đại đã thoái hóa". Bastiat quy tiền công, lợi nhuận, lợi tức đều thành "khoản trả cho dịch vụ" — Mác vạch trần đây là thủ thuật ngụy biện: "lúc thì vứt bỏ mặt này, lúc thì vứt bỏ mặt khác" để tạo ra một sự tương đồng giả tạo, thay vì phân tích khoa học sự khác biệt thực có chứa đựng sự phát triển.</p>
+  `,
+  concepts:[
+    {t:'Tiền không phải thuộc tính tự nhiên', d:'Chức năng tiền tệ của vàng/bạc là kết quả của một quá trình XÃ HỘI, không phải thuộc tính vật lý-hóa học — dẫn chứng bằng Peru/Mê-hi-cô nơi vàng bạc tồn tại mà không làm tiền.'},
+    {t:'Bình đẳng tư sản là thực, không phải ảo tưởng', d:'Ở cấp độ lưu thông giản đơn, các chủ thể trao đổi THỰC SỰ bình đẳng — đây là tiền đề cho việc chỉ ra sau này quan hệ bất bình đẳng nảy sinh không phải từ VI PHẠM nguyên tắc trao đổi, mà từ chính sự PHÁT TRIỂN hợp lôgích của nó.'},
+  ],
+  quotes:[
+    {q:'"Bản thân vàng và bạc tự nó không phải là tiền. Thiên nhiên không tạo ra tiền."', s:'~tr.262'},
+    {q:'Đánh vào tiền là "đấm vào cái bị mà lại tưởng là mình nhằm trúng vào con lừa."', s:'~tr.264'},
+  ],
+  sig:'Đoạn mở đầu này thiết lập tiền đề phương pháp luận cho toàn bộ chương: khác với các nhà cải cách tiền tệ (Proudhon) hay các nhà biện hộ (Bastiat), Mác sẽ chứng minh bất bình đẳng của xã hội tư bản không đến từ sự VI PHẠM các quy luật trao đổi bình đẳng, mà từ chính sự TRIỂN KHAI đầy đủ, nhất quán của những quy luật ấy.'
+},
+{ id:'a2', grp:'gA', title:'A2. Tư bản là quan hệ thống trị trong xã hội', page:'~280–294',
+  teaser:'Tiền-với-tư-cách-tư-bản là một "định nghĩa vượt lên" trên tiền giản đơn. Mác truy vết mối quan hệ lịch sử giữa tư bản và sở hữu ruộng đất, rồi giới thiệu công thức T-H-H-T như hình thức biểu hiện đầu tiên của tư bản.',
+  body:`
+  <h4>Tiền-với-tư-cách-là-tư-bản: một nấc thang mới</h4>
+  <p>Mác mở mục: "tiền với tư cách là tư bản" là một định nghĩa vượt ra ngoài định nghĩa giản đơn về tiền — như hình thức thấp hơn (tiền) trở thành hiện thân của một hình thức cao hơn (tư bản) nhưng vẫn giữ ưu thế nào đó. Ông bác bỏ định nghĩa của Say ("tư bản là tổng các giá trị"): phép cộng giản đơn KHÔNG thể đưa ta từ giá trị trao đổi sang tư bản — "sự tích lũy tiền một cách giản đơn vẫn chưa biểu thị quan hệ tư bản hóa".</p>
+  <h4>Lịch sử: từ sở hữu ruộng đất phong kiến đến tư bản hiện đại</h4>
+  <p>Đoạn quan trọng về phương pháp lịch sử: Mác giải thích tại sao trong hệ thống xã hội tư sản, "cái đi ngay sau giá trị là tư bản" — nhưng về mặt lịch sử, trước hệ thống tư bản còn có hệ thống khác (sở hữu ruộng đất) làm cơ sở vật chất cho một trình độ phát triển kém hoàn thiện hơn của giá trị. Ông vạch ra lý do Ricardo — "một nhà kinh tế học cận đại... với sự nhạy cảm lịch sử sâu sắc" — đã nghiên cứu quan hệ tư bản-lao động làm thuê-địa tô trong khuôn khổ sở hữu ruộng đất: toàn bộ <b>lịch sử chuyển hóa lãnh chúa phong kiến thành kẻ thu địa tô, nông nô thành phéc-mi-ê hiện đại, chính là lịch sử hình thành tư bản hiện đại.</b></p>
+  <h4>Công thức T-H-H-T: hình thức biểu hiện đầu tiên của tư bản</h4>
+  <p>Mác giới thiệu công thức nổi tiếng: tư bản thoạt đầu đẻ ra từ lưu thông, cụ thể từ tiền — điểm xuất phát của lưu thông. Tiền tham gia lưu thông rồi từ lưu thông quay về bản thân mình — đây là "hình thức cuối cùng trong đó tiền tự phủ định mình", đồng thời là "khái niệm đầu tiên về tư bản". Công thức T-H-H-T (tiền được trao đổi lấy hàng hóa, hàng hóa lại được trao đổi lấy tiền) khởi đầu chuỗi lập luận sẽ dẫn tới phân biệt tư bản với tiền giản đơn ở mục A3.</p>
+  `,
+  concepts:[
+    {t:'Tư bản ≠ tổng các giá trị', d:'Phê phán định nghĩa của J.B. Say: phép cộng giản đơn (tích lũy tiền) không thể tạo ra tư bản — tư bản là một QUAN HỆ, không phải một khối lượng.'},
+    {t:'Lịch sử sở hữu ruộng đất = lịch sử hình thành tư bản', d:'Quá trình lãnh chúa phong kiến → kẻ thu địa tô, nông nô → phéc-mi-ê hiện đại, chính là con đường lịch sử qua đó tư bản dần thắng thế và củng cố.'},
+    {t:'T-H-H-T', d:'Công thức mở đầu: tiền được trao đổi lấy hàng hóa, hàng hóa lại được trao đổi lấy tiền — hình thức biểu hiện đầu tiên, chưa hoàn chỉnh, của tư bản.'},
+  ],
+  quotes:[
+    {q:'"Sự tích lũy tiền một cách giản đơn vẫn chưa biểu thị quan hệ tư bản hóa."', s:'~tr.281'},
+  ],
+  sig:'Mục này đặt tư bản vào dòng chảy lịch sử cụ thể (thay vì một phạm trù trừu tượng vĩnh cửu) — nối tiếp phương pháp luận "trừu tượng lên cụ thể" đã trình bày ở Lời nói đầu 1857, đồng thời chuẩn bị công thức T-H-H-T cho phân tích sâu hơn ở mục A3.'
+},
+{ id:'a3', grp:'gA', title:'A3. Giá trị trao đổi tự bảo tồn trong lưu thông', page:'~294–316', flagship:true,
+  teaser:'Điểm khác biệt cốt lõi giữa tiền và tư bản: giá trị trao đổi giản đơn luôn "biến mất" ngay khi được thực hiện — còn ở dạng tư bản, giá trị trao đổi TỰ BẢO TỒN và quay trở lại chính mình qua một chu trình không ngừng lặp lại.',
+  body:`
+  <h4>Xuất phát từ giá trị, không phải từ lao động</h4>
+  <p>Mác đặt ra nguyên tắc phương pháp luận: để phát triển khái niệm tư bản, phải xuất phát từ giá trị trao đổi đã phát triển trong lưu thông — <b>"không thể chuyển thẳng từ lao động sang tư bản, cũng như không thể chuyển thẳng từ sự khác biệt giữa các chủng tộc sang chủ ngân hàng."</b></p>
+  <h4>Bốn định nghĩa của lưu thông giản đơn — đều chỉ là tạm thời</h4>
+  <p>Mác phân tích: dù hàng hóa đổi lấy tiền, hay tiền đổi lấy hàng hóa, giá trị trao đổi luôn chỉ được thực hiện "vào chính thời điểm nó biến mất" — đây là điều ông gọi là <i>distinction without a difference</i> (sự phân biệt không có khác biệt thực). Bốn hình thức của lưu thông giản đơn (H-T, T-H, và các biến thể) suy cho cùng quy về hai: hoặc HÌNH THỨC của giá trị trao đổi biến đi (khi tiền đổi lấy hàng), hoặc THỰC THỂ của nó biến đi (khi hàng đổi lấy tiền) — trong cả hai trường hợp, sự thực hiện chỉ có tính chất thoáng qua.</p>
+  <h4>Bước ngoặt: giá trị trao đổi TỰ BẢO TỒN trong tư bản</h4>
+  <p>Đây là bước ngoặt lôgích quan trọng nhất của mục: <b>"Chỉ có ở dạng tư bản giá trị trao đổi mới được giả định như là giá trị trao đổi"</b> — vì nó được duy trì TRONG lưu thông (không mất thực thể mà liên tục được thực hiện bằng những thực thể mới), đồng thời không mất sự xác định hình thức (vẫn giữ tính đồng nhất với bản thân nó qua mỗi lần biến đổi). Giá trị trao đổi, ở dạng tư bản, "luôn luôn vừa là tiền, luôn luôn vừa là hàng hóa" — nó là VÒNG CHU CHUYỂN không ngừng lặp lại, khác hẳn lưu thông giản đơn (vốn chỉ là sự lặp lại rời rạc, mỗi lần với những chủ thể/hàng hóa mới, không có điểm quay trở về thực sự).</p>
+  <h4>Trích dẫn Say: "Các giá trị tư bản chủ nghĩa là vĩnh cửu"</h4>
+  <p>Mác dẫn câu của Say (<i>Traité d'économie politique</i>, 1817) như một cách diễn đạt — dù ngây thơ về mặt lý luận — trực giác đúng của các nhà kinh tế học cổ điển về đặc tính TỰ BẢO TỒN, tự tái tạo liên tục của giá trị dưới hình thái tư bản.</p>
+  `,
+  concepts:[
+    {t:'Giá trị trao đổi tự bảo tồn (self-perpetuating exchange value)', d:'Đặc trưng định nghĩa của tư bản: khác giá trị trao đổi giản đơn (biến mất ngay khi thực hiện), giá trị trao đổi dưới dạng tư bản được DUY TRÌ qua một chu trình không ngừng lặp lại, luôn "vừa là tiền vừa là hàng hóa".'},
+    {t:'Distinction without a difference', d:'Cụm từ Mác dùng (nguyên văn tiếng Anh trong bản thảo) để chỉ sự phân biệt hình thức giữa 4 dạng lưu thông giản đơn — về bản chất chúng đều quy về cùng một điều.'},
+  ],
+  quotes:[
+    {q:'"Chỉ có ở dạng tư bản giá trị trao đổi mới được giả định như là giá trị trao đổi."', s:'~tr.298'},
+    {q:'"Các giá trị tư bản chủ nghĩa là vĩnh cửu." (J.B. Say)', s:'~tr.300'},
+  ],
+  sig:'Đây là định nghĩa lôgích cốt lõi phân biệt tư bản với tiền — công thức "tự bảo tồn trong vận động" này sẽ được Mác phát triển đầy đủ hơn thành khái niệm "giá trị tự tăng lên" (self-valorizing value) trong "Tư bản luận", chương 4.'
+},
+{ id:'a4', grp:'gA', title:'A4. Hai quá trình khác nhau trong trao đổi tư bản-lao động', page:'~316–330', flagship:true,
+  teaser:'Khám phá cấu trúc then chốt: trao đổi giữa tư bản và lao động không phải một hành vi, mà là HAI quá trình tách biệt về thời gian và đối lập cả về chất — đây là chìa khóa mở ra bí mật giá trị thặng dư.',
+  body:`
+  <h4>Lao động — cái đối lập với tư bản</h4>
+  <p>Mác xác lập: giá trị sử dụng đối lập với tư bản (với tư cách giá trị trao đổi) chính là lao động. "Tư bản là tư bản chỉ trong mối tương quan với sự phủ định tư bản" — và cái thực sự KHÔNG PHẢI tư bản, đó là lao động.</p>
+  <h4>Hai quá trình, khác nhau cả về hình thức lẫn về chất</h4>
+  <ol>
+    <li><b>Quá trình 1:</b> Người công nhân trao đổi hàng hóa của mình — lao động, một giá trị sử dụng có giá cả như mọi hàng hóa khác — lấy một số lượng tiền xác định (tiền công).</li>
+    <li><b>Quá trình 2:</b> Đổi lại, nhà tư bản nhận được CHÍNH lao động — lao động với tư cách hoạt động tạo giá trị, sức sản xuất duy trì và nhân tư bản lên.</li>
+  </ol>
+  <p>Mác nhấn mạnh: hai quá trình này thuộc về những yếu tố thời gian khác nhau, "tuyệt nhiên không nhất thiết phải trùng hợp" — quá trình 1 (trả công) thường hoàn thành TRƯỚC khi quá trình 2 (sản xuất, tiêu dùng sức lao động) hoàn tất. Đây là khác biệt căn bản so với lưu thông giản đơn, nơi việc SỬ DỤNG hàng hóa sau khi mua nằm hoàn toàn ngoài phạm trù kinh tế — còn ở đây, việc "sử dụng" (tiêu dùng sức lao động) lại chính là MỤC ĐÍCH CUỐI CÙNG của cả giao dịch, tạo thành một quan hệ kinh tế đặc biệt.</p>
+  <h4>Vì sao mục này mang tính bản lề</h4>
+  <p>Mác dùng phần "những nhận xét mào đầu" để đặt câu hỏi phương pháp luận: nên phân tích tư bản theo trình tự nào — từ sản xuất, lưu thông, hay phân phối? Ông xác định: cần bắt đầu từ quan hệ trao đổi trực tiếp giữa tư bản và lao động, vì đây là nơi che giấu "bí mật" toàn bộ hệ thống.</p>
+  `,
+  concepts:[
+    {t:'Hai quá trình tách biệt trong trao đổi TB-lao động', d:'(1) Mua bán sức lao động lấy tiền công — một trao đổi hình thức bình đẳng; (2) Tiêu dùng/sử dụng sức lao động trong sản xuất — quá trình tạo giá trị mới, KHÔNG còn là trao đổi ngang giá nữa.'},
+    {t:'Lao động là "sự phủ định tư bản"', d:'Trong cặp phạm trù biện chứng của Mác, lao động (sống, chưa vật hóa) là cái đối lập trực tiếp, cái "không phải tư bản" mà tư bản cần để tồn tại và vận động như tư bản.'},
+  ],
+  quotes:[
+    {q:'Hai quá trình "tuyệt nhiên không nhất thiết phải trùng hợp" về mặt thời gian.', s:'~tr.317'},
+  ],
+  sig:'Đây là khám phá cấu trúc trung tâm của toàn bộ lý luận giá trị thặng dư: bằng cách tách "mua sức lao động" (quá trình 1, trao đổi ngang giá) khỏi "tiêu dùng sức lao động" (quá trình 2, nguồn gốc giá trị mới), Mác mở đường giải thích vì sao trao đổi công bằng bề ngoài vẫn sinh ra giá trị thặng dư cho nhà tư bản.'
+},
+{ id:'a5', grp:'gA', title:'A5. Trao đổi giữa tư bản và sức lao động', page:'~330–345',
+  teaser:'Tiền công được đo không phải bằng giá trị sản phẩm công nhân tạo ra, mà bằng thời gian lao động cần thiết để sản xuất/tái sản xuất RA CHÍNH NGƯỜI CÔNG NHÂN — và khác nô lệ, công nhân có thể lặp lại giao dịch này mãi mãi.',
+  body:`
+  <h4>Về hình thức, đây là trao đổi ngang giá hoàn hảo</h4>
+  <p>Mác khẳng định rõ: "Sự trao đổi giữa người công nhân với nhà tư bản là sự trao đổi giản đơn; mỗi người đều nhận được vật ngang giá." Nhà tư bản KHÔNG cần biết, và về mặt hình thức trao đổi KHÔNG liên quan gì đến việc, ông ta sẽ làm gì với lao động đã mua — giống hệt người mua bất kỳ hàng hóa nào khác.</p>
+  <h4>Thước đo tiền công: thời gian lao động để SẢN XUẤT RA NGƯỜI CÔNG NHÂN</h4>
+  <p>Đây là luận điểm cốt lõi, nối lại và làm sâu sắc thêm phần "Tiền công" đã phân tích trong Bản thảo 1844: giá trị sử dụng người công nhân bán ra "chỉ tồn tại với tư cách khả năng, là năng lực của cơ thể anh ta" — ở bên ngoài cơ thể, nó không tồn tại. Vì vậy, thước đo giá trị của nó chính là <b>lượng lao động vật hóa cần thiết để duy trì cơ thể người công nhân về mặt thể chất</b> — chứ KHÔNG phải giá trị mà lao động của anh ta tạo ra cho người mua. Mác kết luận trực tiếp: tiền công, giống mọi hàng hóa khác, được đo bằng <b>thời gian lao động cần thiết để sản xuất ra bản thân người công nhân.</b></p>
+  <h4>Khác biệt căn bản với người nô lệ</h4>
+  <p>Điểm phân tích tinh tế: người công nhân, sau khi hoàn tất một chu kỳ trao đổi (bán sức lao động, nhận tiền, mua hàng tiêu dùng), CÓ THỂ bắt đầu lại từ đầu — vì hoạt động sống của anh ta là nguồn liên tục tái sinh giá trị sử dụng ấy. Anh ta chỉ bị giới hạn về LƯỢNG (mức tiêu dùng), không bị giới hạn về CHẤT (loại hàng hóa cụ thể nào đó) — đây chính là điểm phân biệt người công nhân tự do với người nô lệ, kẻ bị bán đứt một lần và trọn vẹn, không có "vòng lặp" trao đổi liên tục.</p>
+  `,
+  concepts:[
+    {t:'Tiền công = thời gian lao động cần thiết để tái sản xuất người công nhân', d:'Nguyên lý định giá sức lao động: không dựa trên giá trị sản phẩm tạo ra, mà dựa trên chi phí lao động xã hội cần thiết để duy trì/tái tạo bản thân người công nhân.'},
+    {t:'Công nhân tự do vs. nô lệ', d:'Công nhân bán sức lao động theo TỪNG CHU KỲ lặp lại (chỉ giới hạn về lượng tiêu dùng), trong khi nô lệ bị bán đứt toàn bộ, một lần — đây là khác biệt hình thức pháp lý quan trọng dù cả hai đều bị bóc lột.'},
+  ],
+  quotes:[
+    {q:'"Sự trao đổi giữa người công nhân với nhà tư bản là sự trao đổi giản đơn; mỗi người đều nhận được vật ngang giá."', s:'~tr.331'},
+  ],
+  sig:'Đây là công thức chính xác nhất về lý luận tiền công của Mác — tiền thân trực tiếp cho khái niệm "giá trị sức lao động" sẽ được hệ thống hóa đầy đủ trong "Tư bản luận" chương 6, và là chìa khóa giải thích tại sao trao đổi công bằng (giá trị sức lao động = tiền công) vẫn để lại một khoảng trống cho giá trị thặng dư.'
+},
+{ id:'a6', grp:'gA', title:'A6. Lao động là "chất men" ném vào tư bản', page:'~345–370',
+  teaser:'Sau khi mua xong sức lao động, tư bản bước vào giai đoạn thứ hai: lao động sống, như men rượu, "ném vào" khối tư bản chết cứng và làm nó lên men — chuyển hóa vật liệu-công cụ-tiền thành một quá trình sống động.',
+  body:`
+  <h4>Từ trao đổi sang tiêu dùng: mặt thứ hai của quá trình</h4>
+  <p>Mác chuyển trọng tâm: "Trao đổi giữa tư bản và người công nhân bây giờ đã chấm dứt" — giờ đây bàn đến quan hệ của tư bản với lao động XÉT NHƯ GIÁ TRỊ SỬ DỤNG của bản thân tư bản. Lao động, với tư cách "sự không tồn tại của các giá trị đã vật hóa", lại chính là tồn tại của các giá trị ấy dưới dạng CHƯA vật hóa, dưới dạng tiềm năng, ý niệm.</p>
+  <h4>Ẩn dụ nổi tiếng: "chất men"</h4>
+  <p>Đây là một trong những hình ảnh văn chương đẹp nhất của toàn chương: <b>"Lao động là chất men mà sau khi được ném vào tư bản thì làm cho nó lên men."</b> Tính vật phẩm của tư bản (nguyên liệu, công cụ, tiền) tự nó là thứ "chết cứng", thụ động — chỉ khi tiếp xúc với lao động sống, nó mới được "chế biến", "tiêu dùng", biến thành một QUÁ TRÌNH.</p>
+  <h4>Lao động vật hóa (dead labour) vs. lao động sống (living labour)</h4>
+  <p>Mác xác lập cặp phạm trù nền tảng: quan hệ của tư bản (lao động ĐÃ vật hóa) đối với lao động SỐNG — trong đó tư bản, xét về nội dung, biểu hiện ra như "một cái gì thụ động", còn lao động là "hoạt động tạo lập". Bằng cách trao đổi với công nhân, tư bản CHIẾM HỮU chính bản thân lao động — lao động trở thành một trong những yếu tố CỦA NÓ, tác động lên tính vật phẩm vốn chết cứng của tư bản.</p>
+  <h4>Tư bản là tiền tồn tại dưới MỌI hình thức của lao động vật hóa</h4>
+  <p>Điểm tinh tế cuối mục: tư bản, với chức năng tiền, không còn là loại tiền tồn tại như MỘT thực thể đặc biệt (bị loại trừ khỏi mọi thực thể giá trị khác) — mà là loại tiền "duy trì tính xác định ý niệm của mình trong TẤT CẢ các thực thể", trong mọi hình thức và phương thức tồn tại của lao động đã vật hóa. Chính trong quá trình liên tục giả định rồi loại bỏ sự khác biệt về chất giữa "tiền" và "lao động vật hóa dưới muôn hình vạn trạng" mà bản thân tư bản TRỞ THÀNH quá trình.</p>
+  `,
+  concepts:[
+    {t:'"Lao động là chất men"', d:'Ẩn dụ trung tâm: lao động sống, khi tiếp xúc với khối tư bản "chết cứng" (nguyên liệu, công cụ, tiền), làm nó "lên men" — biến một tồn tại tĩnh thành một quá trình sản xuất sống động.'},
+    {t:'Lao động vật hóa (dead labour) / lao động sống (living labour)', d:'Cặp phạm trù nền tảng: tư bản = lao động QUÁ KHỨ đã kết tinh vào vật (thụ động); lao động sống = hoạt động HIỆN TẠI, có khả năng tạo giá trị mới (chủ động).'},
+    {t:'Tư bản "chiếm hữu" lao động qua trao đổi', d:'Bằng hành vi mua bán sức lao động, tư bản biến lao động — vốn là hoạt động của một chủ thể độc lập — thành MỘT YẾU TỐ thuộc về chính bản thân tư bản trong quá trình sản xuất.'},
+  ],
+  quotes:[
+    {q:'"Lao động là chất men mà sau khi được ném vào tư bản thì làm cho nó lên men."', s:'~tr.350'},
+  ],
+  sig:'Ẩn dụ "chất men" là một trong những hình ảnh được trích dẫn nhiều nhất trong các nghiên cứu về mỹ học/văn phong triết học của Mác — đồng thời khép lại phần A) bằng việc thiết lập đầy đủ cặp phạm trù lao động sống/lao động vật hóa, chuẩn bị trực tiếp cho phân tích giá trị thặng dư ở phần B).'
+},
+{ id:'b1', grp:'gB', title:'B1. Chuyển hóa lao động thành tư bản', page:'~370–390',
+  teaser:'Khi lao động gia nhập tư bản, tính xác định hình thức tạm thời "tan biến" — quá trình sản xuất tư bản chủ nghĩa thoạt nhìn không khác gì quá trình sản xuất vật chất nói chung của bất kỳ xã hội nào.',
+  body:`
+  <h4>Điểm α: quá trình sản xuất tư bản = quá trình lao động nói chung (bề ngoài)</h4>
+  <p>Mác mở phần B) bằng nhận xét: do lao động gia nhập tư bản, tư bản trở thành quá trình sản xuất — nhưng "trước hết nó trở thành quá trình sản xuất VẬT CHẤT... không khác quá trình sản xuất vật chất nói chung". Tính xác định hình thức đặc thù tư bản chủ nghĩa của quá trình ấy "hoàn toàn bị tan biến" — tạm thời. Tư bản tự chia tách bản thân thành vật phẩm (nguyên liệu, công cụ) và lao động; quan hệ giữa hai cái đó tạo thành quá trình lao động — vốn dĩ là đặc trưng của MỌI hình thái sản xuất, không riêng gì tư bản chủ nghĩa.</p>
+  <h4>Lưu ý quan trọng: sự "tan biến" chỉ là vẻ bề ngoài</h4>
+  <p>Mác tự ghi chú ngay: "sau này cũng sẽ làm sáng tỏ... sự tan biến ấy của tính xác định hình thức chỉ là cái vẻ bề ngoài thôi" — báo trước rằng những phần tiếp theo (giá trị thặng dư, tư bản bất biến/khả biến) sẽ khôi phục lại tính đặc thù tư bản chủ nghĩa của quá trình này, vốn bị che khuất khi chỉ nhìn ở bề mặt kỹ thuật-vật chất.</p>
+  <h4>Phê phán quan điểm coi tư bản là "phi sản xuất"</h4>
+  <p>Mác phản bác luận điểm (thường bị hiểu lầm) rằng nếu chỉ xem tư bản như VẬT đối lập với lao động (nguyên liệu, công cụ thụ động), người ta "hoàn toàn có quyền" nói tư bản "không mang tính sản xuất". Đúng ra, tư bản không phải là MỘT MẶT trong các mặt của quá trình sản xuất, mà là <b>chính bản thân quá trình sản xuất giản đơn</b>, giờ đây biểu hiện như "nội dung tự vận động của tư bản".</p>
+  `,
+  concepts:[
+    {t:'Sự "tan biến" (bề ngoài) của tính xác định hình thức TBCN', d:'Khi lao động vừa gia nhập tư bản, quá trình sản xuất tạm thời trông giống hệt quá trình lao động ở BẤT KỲ xã hội nào — nhưng đây chỉ là vẻ bề ngoài, sẽ được vạch trần khi phân tích sâu hơn.'},
+    {t:'Tư bản = "nội dung tự vận động"', d:'Tư bản không phải một YẾU TỐ tĩnh (như vật liệu hay công cụ) trong sản xuất, mà chính là BẢN THÂN quá trình sản xuất đang tự vận động, tự tái tạo.'},
+  ],
+  quotes:[
+    {q:'Sự tan biến tính xác định hình thức "chỉ là cái vẻ bề ngoài thôi."', s:'~tr.372'},
+  ],
+  sig:'Mục này là bước chuyển phương pháp luận quan trọng: Mác cố ý cho phép quá trình sản xuất tư bản chủ nghĩa TẠM THỜI hiện ra như trung tính, phi lịch sử — chỉ để sau đó (từ B2 trở đi) khôi phục dần tính đặc thù giai cấp của nó, một thủ pháp trình bày biện chứng đặc trưng của Mác.'
+},
+{ id:'b2', grp:'gB', title:'B2. Lao động thặng dư — nguồn gốc giá trị thặng dư', page:'~390–410', flagship:true,
+  teaser:'Công thức trung tâm của toàn bộ lý luận kinh tế Mác: tư bản gồm ba phần (nguyên liệu, công cụ, giá cả lao động) — chỉ phần thứ ba được trao đổi lấy một thứ khác về CHẤT: lao động sống, nguồn duy nhất sinh ra giá trị thặng dư.',
+  body:`
+  <h4>Ba thành phần của tư bản đã vật hóa</h4>
+  <p>Mác phân tách chính xác: thời gian lao động đã vật hóa dưới dạng tư bản là tổng của <b>a) nguyên liệu, b) công cụ, c) giá cả của lao động</b>. Các phần a) và b), với tư cách là bộ phận của tư bản, "vẫn không thay đổi" về giá trị dù có biến đổi hình thức vật chất. Chỉ có phần c) được trao đổi lấy một cái GÌ ĐÓ KHÁC VỀ CHẤT: một lượng lao động đã vật hóa (tiền công) được đổi lấy một lượng lao động SỐNG.</p>
+  <h4>Nếu chỉ là trao đổi ngang giá thuần túy — tư bản sẽ không còn là tư bản</h4>
+  <p>Đây là bước lập luận then chốt: nếu lao động sống chỉ TÁI SẢN XUẤT đúng bằng lượng lao động vật hóa mà nó nhận được (tiền công), thì đây chỉ là trao đổi hình thức thuần túy — <b>"nhà tư bản sẽ hành động không phải với tư cách là tư bản."</b> Mác châm biếm: khi ấy nhà tư bản chỉ đang cấp cho công nhân "một khoản tín dụng cho không — <i>pour le roi de Prusse</i>" (cho không, biếu không) — nghĩa là hoàn toàn vô nghĩa về mặt kinh tế đối với nhà tư bản.</p>
+  <h4>Đối với công nhân là trao đổi giản đơn — đối với tư bản thì KHÔNG</h4>
+  <p>Công thức cô đọng nhất của mục: <b>"Sự trao đổi giữa tư bản và lao động... đối với công nhân là sự trao đổi giản đơn, [nhưng] đối với nhà tư bản thì sự trao đổi ấy không được là sự trao đổi."</b> Nhà tư bản BẮT BUỘC phải nhận được nhiều giá trị hơn số giá trị mình bỏ ra — nếu không, tư bản và lao động sẽ chỉ là những giá trị trao đổi bằng nhau tồn tại dưới các hình thức vật chất khác nhau, và toàn bộ phạm trù "tư bản đối lập với lao động" sẽ sụp đổ.</p>
+  <h4>Phê phán các nhà kinh tế học biện hộ</h4>
+  <p>Mác kết mục bằng đòn châm biếm: các nhà kinh tế học, muốn tán dương tư bản, lại vô tình "viện dẫn cái quá trình làm cho nó không thể tồn tại được" — họ mô tả quan hệ tư bản-lao động như một sự hợp tác bình đẳng giữa các "bạn hàng" cùng góp yếu tố sản xuất, mà không nhận ra rằng nếu ĐÚNG NHƯ VẬY thì sẽ không còn giá trị thặng dư, và do đó không còn tư bản.</p>
+  `,
+  concepts:[
+    {t:'Ba thành phần của tư bản: a) nguyên liệu, b) công cụ, c) giá cả lao động', d:'Chỉ thành phần c) (trao đổi lấy sức lao động) mới tạo ra giá trị MỚI; a) và b) chỉ CHUYỂN DỊCH giá trị có sẵn vào sản phẩm mà không tự sinh thêm.'},
+    {t:'"Đối với công nhân là trao đổi, đối với tư bản thì không"', d:'Bất đối xứng cấu trúc trung tâm: cùng một giao dịch, nhìn từ phía công nhân là trao đổi ngang giá hoàn chỉnh; nhìn từ phía tư bản, nó PHẢI tạo ra giá trị dư thừa để có ý nghĩa kinh tế.'},
+  ],
+  quotes:[
+    {q:'"Nhà tư bản phải nhận được nhiều giá trị hơn số giá trị mà hắn ta nhả ra."', s:'~tr.394'},
+    {q:'Nếu không có chênh lệch, nhà tư bản chỉ đang cấp "một khoản tín dụng cho không."', s:'~tr.393'},
+  ],
+  sig:'Đây là công thức nền tảng của toàn bộ lý luận giá trị thặng dư — mười năm trước khi "Tư bản luận" tập I xuất bản (1867), cấu trúc logic cốt lõi (c+v, chỉ v sinh ra giá trị mới) đã được xác lập đầy đủ ở đây.'
+},
+{ id:'b3', grp:'gB', title:'B3. Giá trị thặng dư trong lịch sử kinh tế chính trị học', page:'~410–423',
+  teaser:'Mác lược sử cách các nhà kinh tế học cổ điển (Ricardo, Smith và những người khác) đã chạm tới, rồi né tránh, câu hỏi về nguồn gốc thực sự của lợi nhuận — không ai trong số họ dám gọi thẳng tên "lao động thặng dư không được trả công".',
+  body:`
+  <h4>Kinh tế chính trị học cổ điển đã "thấy" nhưng không dám gọi tên</h4>
+  <p>Mác khảo sát cách các nhà kinh tế học tiền bối xử lý vấn đề lợi nhuận: họ nhận thấy hiện tượng — nhà tư bản thu về nhiều giá trị hơn đã ứng ra — nhưng luôn giải thích bằng những phạm trù bề mặt (rủi ro kinh doanh, "công lao" quản lý, "sự nhịn ăn tiêu dùng" để tích lũy tư bản) thay vì truy đến tận gốc: phần lao động không được trả công.</p>
+  <h4>Vấn đề phương pháp: giải thích lợi nhuận TỪ ĐÂU</h4>
+  <p>Mác phân tích các cách giải thích khác nhau đã tồn tại trong lịch sử tư tưởng kinh tế — từ quan niệm coi lợi nhuận là kết quả của TRAO ĐỔI (mua rẻ bán đắt — nhưng nếu đúng vậy thì tổng giá trị xã hội không hề tăng, chỉ chuyển từ túi người này sang túi người khác, không giải thích được lợi nhuận ở quy mô TOÀN XÃ HỘI), đến quan niệm coi lợi nhuận là "phần thưởng" cho việc quản lý hay chịu rủi ro (vốn chỉ là biện minh đạo đức, không phải giải thích kinh tế).</p>
+  <h4>Sự cần thiết của khái niệm "lao động thặng dư"</h4>
+  <p>Từ phê phán này, Mác khẳng định lại tính tất yếu của khái niệm đã xác lập ở mục B2: nguồn gốc DUY NHẤT có thể giải thích lợi nhuận ở quy mô toàn xã hội (không chỉ ở từng giao dịch cá biệt) chính là <b>lao động thặng dư</b> — phần thời gian lao động người công nhân bỏ ra VƯỢT QUÁ thời gian cần thiết để tái sản xuất giá trị sức lao động của chính mình.</p>
+  `,
+  concepts:[
+    {t:'Lợi nhuận không thể giải thích bằng trao đổi bất bình đẳng', d:'Nếu lợi nhuận chỉ đến từ "mua rẻ bán đắt", tổng giá trị toàn xã hội không đổi — chỉ là sự phân phối lại. Điều này không giải thích được vì sao TOÀN BỘ giai cấp tư bản có lợi nhuận dương một cách hệ thống.'},
+    {t:'Thất bại của kinh tế học cổ điển', d:'Ricardo, Smith và các nhà kinh tế học tiền bối nhận ra hiện tượng lợi nhuận nhưng không truy nguyên được tới lao động thặng dư không trả công — thường quy về "công lao" quản lý hay rủi ro kinh doanh.'},
+  ],
+  quotes:[],
+  sig:'Mục này định vị đóng góp của Mác trong lịch sử tư tưởng kinh tế: bằng cách phân tích phê phán những gì kinh tế học cổ điển đã — và chưa — giải thích được về lợi nhuận, Mác chứng minh khái niệm "lao động thặng dư" không phải một phát minh tùy tiện mà là lời giải TẤT YẾU cho một câu đố mà chính truyền thống kinh tế học tư sản đã đặt ra nhưng không giải được.'
+},
+{ id:'b4', grp:'gB', title:'B4. Ảnh hưởng của năng suất lao động tới giá trị thặng dư', page:'~423–436',
+  teaser:'Khi năng suất lao động tăng, cùng một thời gian lao động tạo ra nhiều sản phẩm hơn — nhưng giá trị mới tạo ra trong một ngày công không đổi. Bí mật nằm ở chỗ khác: phần "cần thiết" của ngày lao động co lại, phần "thặng dư" giãn ra.',
+  body:`
+  <h4>Nghịch lý bề ngoài: năng suất tăng nhưng giá trị/giờ không đổi</h4>
+  <p>Mác phân tích một điểm dễ gây nhầm lẫn: khi năng suất lao động tăng (nhờ công cụ, tổ chức lao động tốt hơn), khối lượng SẢN PHẨM (giá trị sử dụng) do một giờ lao động tạo ra tăng lên — nhưng tổng LƯỢNG GIÁ TRỊ mới mà một giờ lao động (trừu tượng, xã hội cần thiết) tạo ra về nguyên tắc KHÔNG đổi, vì giá trị được đo bằng thời gian lao động, không phải bằng số lượng vật phẩm.</p>
+  <h4>Cơ chế thực sự: tái phân bố giữa lao động cần thiết và lao động thặng dư</h4>
+  <p>Chìa khóa nằm ở chỗ khác: nếu năng suất lao động trong các NGÀNH SẢN XUẤT TƯ LIỆU SINH HOẠT (lương thực, hàng tiêu dùng thiết yếu) tăng lên, thì lượng thời gian lao động CẦN THIẾT để sản xuất ra các tư liệu sinh hoạt nuôi sống người công nhân (tức để "hoàn bù" giá trị sức lao động) sẽ GIẢM XUỐNG — trong khi độ dài tổng thể của ngày lao động không đổi, phần LAO ĐỘNG THẶNG DƯ (phần còn lại sau khi trừ đi lao động cần thiết) sẽ TĂNG LÊN tương ứng.</p>
+  <h4>Chuẩn bị cho phân biệt tuyệt đối/tương đối</h4>
+  <p>Đây là bước chuẩn bị trực tiếp cho phân biệt quan trọng ở mục B5: có hai cách khác nhau để tăng lao động thặng dư — kéo dài TUYỆT ĐỐI ngày lao động (giữ nguyên năng suất), hoặc rút ngắn phần lao động cần thiết nhờ tăng năng suất trong khi giữ nguyên độ dài ngày lao động (phương pháp TƯƠNG ĐỐI). Mục B4 xác lập cơ chế kỹ thuật làm nền cho phân biệt này.</p>
+  `,
+  concepts:[
+    {t:'Giá trị mới tạo ra/giờ không đổi khi năng suất tăng', d:'Nguyên lý quan trọng dễ hiểu nhầm: tăng năng suất làm tăng SỐ LƯỢNG sản phẩm, nhưng không tự động làm tăng LƯỢNG GIÁ TRỊ mới do một giờ lao động (trừu tượng) tạo ra.'},
+    {t:'Cơ chế rút ngắn lao động cần thiết', d:'Tăng năng suất trong các ngành sản xuất tư liệu sinh hoạt → giảm thời gian lao động cần thiết để tái sản xuất sức lao động → tăng phần lao động thặng dư trong cùng một ngày lao động không đổi về độ dài.'},
+  ],
+  quotes:[],
+  sig:'Cơ chế phân tích ở đây là nền tảng trực tiếp cho khái niệm "giá trị thặng dư tương đối" sẽ được đặt tên chính thức ở mục kế tiếp — và là chìa khóa lý luận giải thích vì sao giới tư bản luôn có động lực đầu tư công nghệ, tăng năng suất, ngay cả khi không kéo dài được ngày lao động về mặt pháp lý.'
+},
+{ id:'b5', grp:'gB', title:'B5. Giá trị thặng dư tuyệt đối và tương đối', page:'~436–457', flagship:true,
+  teaser:'Hai con đường khác nhau để tăng bóc lột: kéo dài tuyệt đối ngày lao động (giá trị thặng dư tuyệt đối), hay rút ngắn phần lao động cần thiết nhờ tăng năng suất trong khi ngày lao động không đổi (giá trị thặng dư tương đối).',
+  body:`
+  <h4>Định nghĩa hai hình thức</h4>
+  <p>Mác chính thức đặt tên cho cặp phạm trù trung tâm của lý luận bóc lột: <b>giá trị thặng dư tuyệt đối</b> — có được bằng cách kéo dài độ dài tuyệt đối của ngày lao động vượt quá mức cần thiết để tái sản xuất sức lao động; và <b>giá trị thặng dư tương đối</b> — có được bằng cách rút ngắn phần lao động CẦN THIẾT (nhờ tăng năng suất trong các ngành liên quan đến tư liệu sinh hoạt của công nhân), trong khi vẫn giữ nguyên độ dài ngày lao động.</p>
+  <h4>Về sự gia tăng của giá trị tư bản — những sai lầm cần tránh</h4>
+  <p>Mục con "1) Về sự gia tăng của giá trị tư bản" cảnh báo những cách hiểu sai phổ biến: không thể coi giá trị thặng dư đơn giản là kết quả của việc "tư bản làm việc" hay "máy móc tạo ra giá trị" — máy móc (tư bản bất biến) chỉ CHUYỂN DỊCH giá trị có sẵn của nó vào sản phẩm theo mức độ hao mòn, không tự sinh thêm giá trị mới.</p>
+  <h4>Ý nghĩa giai cấp của hai hình thức</h4>
+  <p>Điểm quan trọng về mặt lịch sử-chính trị: giá trị thặng dư TUYỆT ĐỐI là hình thức bóc lột sơ khai, trực diện, dễ vấp phải giới hạn tự nhiên (một ngày chỉ có 24 giờ) và dễ bị công nhân phản kháng trực tiếp (đấu tranh rút ngắn ngày lao động). Giá trị thặng dư TƯƠNG ĐỐI, ngược lại, gắn liền với sự phát triển của lực lượng sản xuất, của khoa học kỹ thuật ứng dụng vào sản xuất — nó là hình thức bóc lột "tinh vi" hơn, đặc trưng cho giai đoạn tư bản chủ nghĩa trưởng thành, công nghiệp hóa.</p>
+  `,
+  concepts:[
+    {t:'Giá trị thặng dư tuyệt đối', d:'Tăng bóc lột bằng cách kéo dài độ dài tuyệt đối của ngày lao động, vượt quá thời gian lao động cần thiết — hình thức bóc lột sơ khai, trực tiếp.'},
+    {t:'Giá trị thặng dư tương đối', d:'Tăng bóc lột bằng cách rút ngắn phần lao động cần thiết (nhờ tăng năng suất), giữ nguyên độ dài ngày lao động — hình thức gắn liền với phát triển công nghệ, đặc trưng của CNTB trưởng thành.'},
+  ],
+  quotes:[],
+  sig:'Cặp phạm trù "giá trị thặng dư tuyệt đối/tương đối" được xác lập chính thức lần đầu tại đây sẽ trở thành trục cấu trúc cho toàn bộ Phần IV của "Tư bản luận" tập I (1867) — minh chứng cho vai trò Grundrisse như bản phác thảo đầu tiên của bộ Tư bản.'
+},
+{ id:'b6', grp:'gB', title:'B6. Tư bản bất biến và tư bản khả biến', page:'~457–478', flagship:true,
+  teaser:'Ví dụ số học nổi tiếng với 100 ta-le: 50 vào bông, 40 vào tiền công, 10 vào công cụ — Mác chứng minh bằng con số cụ thể tại sao chỉ phần "tiền công" (sau này gọi là tư bản khả biến) mới có thể sinh ra giá trị mới.',
+  body:`
+  <h4>Câu hỏi đặt ra: phần "còn lại" của tư bản đi đâu?</h4>
+  <p>Mác đặt vấn đề cụ thể: nếu chỉ nói đến hai phần của ngày lao động (lao động cần thiết = tiền công, lao động thặng dư = lợi nhuận), thì "đâu là hai phần còn lại của tư bản" — phần thể hiện trong vật liệu lao động và công cụ lao động?</p>
+  <h4>Ví dụ số học kinh điển: tư bản 100 ta-le</h4>
+  <p>Mác dựng mô hình cụ thể: tư bản 100 ta-le chia thành <b>50 ta-le đầu tư vào bông (nguyên liệu), 40 ta-le vào tiền công, 10 ta-le vào công cụ</b>. Giả sử 40 ta-le tiền công tương ứng 4 giờ lao động vật hóa, nhưng tư bản buộc công nhân làm việc 8 giờ. Nếu tính máy móc một cách ngây thơ (như phê phán vẫn thường nhắm vào Ricardo — "chỉ coi lợi nhuận và tiền công là chi phí sản xuất mà không gộp máy móc, vật liệu"), người ta sẽ tưởng công nhân phải tái sản xuất tới 140 ta-le (40 tiền công + 40 lợi nhuận + 10 công cụ + 50 bông) — nhưng thực ra công nhân CHỈ tái sản xuất được 80 ta-le trong 8 giờ lao động của mình.</p>
+  <table>
+    <tr><th>Bộ phận tư bản</th><th>Giá trị (ta-le)</th><th>Vai trò trong quá trình</th></tr>
+    <tr><td>Bông (nguyên liệu)</td><td>50</td><td>Giá trị được BẢO TOÀN, chuyển nguyên vào sản phẩm</td></tr>
+    <tr><td>Công cụ (máy dệt)</td><td>10</td><td>Giá trị được BẢO TOÀN theo mức hao mòn</td></tr>
+    <tr><td>Tiền công</td><td>40</td><td>Trao đổi lấy 8 giờ lao động SỐNG</td></tr>
+    <tr><td><b>8 giờ lao động sống tạo ra</b></td><td><b>80</b></td><td>40 hoàn bù tiền công + 40 giá trị thặng dư</td></tr>
+  </table>
+  <h4>Lời giải: nguyên liệu và công cụ KHÔNG tự sinh thêm giá trị</h4>
+  <p>Mác giải quyết "nghịch lý 140 vs 80": bông và máy dệt, xét về GIÁ TRỊ SỬ DỤNG, là điều kiện vật chất cần thiết để công nhân tạo ra vải — nhưng xét về GIÁ TRỊ, chúng chỉ đơn thuần được CHUYỂN DỊCH nguyên vẹn vào sản phẩm (50 + 10 = 60 ta-le "đi thẳng" vào giá trị tấm vải), không đòi hỏi công nhân phải "tái tạo" thêm. Công nhân chỉ cần dùng 8 giờ lao động của mình để CỘNG THÊM 80 ta-le giá trị mới (40 hoàn bù tiền công, 40 là lao động thặng dư) vào con số 60 ta-le có sẵn — tổng giá trị tấm vải là 140 ta-le, nhưng công nhân chỉ "tạo mới" đúng 80, đúng như năng lực một ngày lao động của anh ta cho phép.</p>
+  <h4>Mầm mống thuật ngữ "tư bản bất biến / tư bản khả biến"</h4>
+  <p>Dù thuật ngữ chính thức "tư bản bất biến" (constant capital) và "tư bản khả biến" (variable capital) sẽ được Mác dùng ký hiệu c và v một cách hệ thống hơn trong "Tư bản luận", logic phân biệt đã hoàn toàn rõ ràng ở đây: phần bông + công cụ (60 ta-le) là <b>BẤT BIẾN</b> về giá trị trong quá trình sản xuất (không tự sinh thêm), còn phần tiền công (40 ta-le, trao đổi lấy lao động sống) là <b>KHẢ BIẾN</b> — có khả năng tự nhân giá trị của mình lên (40 → 80).</p>
+  `,
+  concepts:[
+    {t:'Tư bản bất biến (sau này ký hiệu c)', d:'Phần tư bản đầu tư vào nguyên liệu và công cụ — giá trị của nó được BẢO TOÀN, chuyển nguyên vẹn vào sản phẩm, không tự sinh thêm giá trị mới trong quá trình sản xuất.'},
+    {t:'Tư bản khả biến (sau này ký hiệu v)', d:'Phần tư bản trao đổi lấy sức lao động (tiền công) — phần DUY NHẤT có khả năng tự nhân giá trị của mình lên, vì nó được đổi lấy lao động sống, nguồn tạo giá trị mới.'},
+    {t:'Ví dụ số học 100 ta-le (50+40+10)', d:'Mô hình cụ thể Mác dùng để chứng minh bằng con số: 60 ta-le (nguyên liệu+công cụ) được bảo toàn, 40 ta-le tiền công qua 8 giờ lao động sống tạo ra 80 ta-le giá trị mới (40 hoàn vốn + 40 thặng dư).'},
+  ],
+  quotes:[
+    {q:'Người công nhân "chỉ có một ngày lao động và không thể lao động hai ngày trong vòng một ngày lao động."', s:'~tr.462'},
+  ],
+  sig:'Đây là lần đầu tiên trong lịch sử tư tưởng kinh tế, sự phân biệt tư bản bất biến/khả biến được trình bày với đầy đủ chứng minh số học chặt chẽ — nền tảng trực tiếp cho công thức nổi tiếng c+v+m (giá trị thặng dư) sẽ định hình toàn bộ cấu trúc "Tư bản luận".'
+},
+{ id:'b7', grp:'gB', title:'B7. Tương quan c/v và tỷ suất lợi nhuận', page:'~478–517',
+  teaser:'Bảng số liệu minh họa: hai tư bản với tỷ lệ bất biến/khả biến khác nhau (60c+40v hay 75c+25v) vẫn có thể cho cùng tỷ suất lợi nhuận trên tổng tư bản — nhưng ẩn giấu những tỷ suất giá trị thặng dư hoàn toàn khác nhau.',
+  body:`
+  <h4>Vai trò khác nhau của c và v trong hình thành tỷ suất lợi nhuận</h4>
+  <p>Mác phân tích: vì chỉ phần khả biến (v) sinh ra giá trị mới, còn phần bất biến (c) chỉ được bảo toàn, nên TỶ LỆ giữa c và v trong tổng tư bản có ảnh hưởng quyết định đến tỷ suất lợi nhuận tính trên TOÀN BỘ tư bản ứng ra — dù tỷ suất giá trị thặng dư (tỷ lệ giữa lao động thặng dư và lao động cần thiết) có thể không đổi.</p>
+  <h4>Bảng số liệu minh họa</h4>
+  <table>
+    <tr><th>Tư bản</th><th>Bất biến (c)</th><th>Khả biến (v)</th><th>Giá trị thặng dư</th><th>Giá trị sản phẩm</th><th>Tỷ suất lợi nhuận</th></tr>
+    <tr><td>100</td><td>60</td><td>40</td><td>(tỷ lệ ban đầu)</td><td>—</td><td>—</td></tr>
+    <tr><td>100</td><td>75</td><td>25</td><td>25</td><td>125</td><td>25%</td></tr>
+    <tr><td>160</td><td>120</td><td>40</td><td>40</td><td>200</td><td>25%</td></tr>
+  </table>
+  <p>Mác chứng minh bằng bảng này: dù cấu trúc bên trong khác nhau (75c+25v hay 120c+40v), miễn giữ đúng TỶ LỆ tương ứng, tỷ suất lợi nhuận tính trên tổng tư bản vẫn có thể như nhau (25%) — <b>"nếu như các tư bản mà những bộ phận cấu thành có những tỷ lệ khác nhau song vẫn đem lại những số lợi tức như nhau cho toàn bộ tư bản, thì giá trị thặng dư thật sự trong các ngành khác nhau sẽ phải rất khác nhau."</b></p>
+  <h4>Ví dụ bổ sung: quy đổi ra ngày lao động và giờ lao động</h4>
+  <p>Mác tiếp tục minh họa bằng ví dụ cụ thể khác: tư bản 100 ta-le (50 bất biến + 50 khả biến), quỹ lao động 50 ta-le sử dụng 10 ngày công (5 ta-le/ngày). Nếu giá trị mới tạo ra bằng 1/2 quỹ lao động (tăng 50%), thời gian thặng dư phải bằng 3⅓ ngày — nghĩa là để sống được 10 ngày, công nhân chỉ CẦN lao động 6⅔ ngày, nhưng thực tế phải lao động đủ 10 ngày cho nhà tư bản. Quy ra giờ (ngày 12 giờ): lao động thặng dư = 4 giờ/ngày, tức 40 giờ trong 120 giờ (10 ngày) lao động.</p>
+  <h4>Xu hướng bộ phận bất biến tăng lên tương đối</h4>
+  <p>Mác dự báo xu hướng dài hạn: cùng với phát triển sức sản xuất (cơ giới hóa, tự động hóa), tỷ trọng của bộ phận bất biến (máy móc, nguyên liệu) trong tổng tư bản có xu hướng TĂNG LÊN tương đối so với bộ phận khả biến (tiền công) — đây là mầm mống của điều sau này Mác gọi là "cấu tạo hữu cơ của tư bản" và xu hướng tỷ suất lợi nhuận giảm dần.</p>
+  `,
+  concepts:[
+    {t:'Tỷ suất lợi nhuận vs. tỷ suất giá trị thặng dư', d:'Hai đại lượng khác nhau: tỷ suất giá trị thặng dư = (giá trị thặng dư)/v (chỉ so với phần khả biến); tỷ suất lợi nhuận = (giá trị thặng dư)/(c+v) — so với TOÀN BỘ tư bản ứng ra, nên luôn nhỏ hơn tỷ suất giá trị thặng dư khi c>0.'},
+    {t:'Cùng tỷ suất lợi nhuận, khác cấu trúc c/v', d:'Bảng số liệu minh chứng: hai tư bản có tỷ lệ c/v khác nhau vẫn cho cùng tỷ suất lợi nhuận bề mặt — che giấu mức độ bóc lột (tỷ suất giá trị thặng dư) rất khác nhau đằng sau.'},
+    {t:'Xu hướng tăng tỷ trọng bất biến', d:'Mầm mống khái niệm "cấu tạo hữu cơ của tư bản": phát triển sức sản xuất có xu hướng làm tăng tỷ trọng máy móc/nguyên liệu (c) so với tiền công (v) trong tổng tư bản.'},
+  ],
+  quotes:[
+    {q:'Cùng tỷ suất lợi nhuận nhưng cấu trúc c/v khác nhau nghĩa là "giá trị thặng dư thật sự... sẽ phải rất khác nhau."', s:'~tr.481'},
+  ],
+  sig:'Đây là bước đặt nền cho một trong những phát hiện quan trọng nhất của kinh tế học Mác-xít — sự phân biệt giữa tỷ suất giá trị thặng dư (thước đo mức bóc lột thực) và tỷ suất lợi nhuận (thước đo bề mặt thị trường nhìn thấy) — nền tảng cho toàn bộ Quyển III "Tư bản luận" về sau.'
+},
+{ id:'b8', grp:'gB', title:'B8. Hai xu hướng của tư bản — kết luận Phần I', page:'~517–527',
+  teaser:'Khép lại Phần thứ nhất bằng một mâu thuẫn nội tại: tư bản vừa có xu hướng tăng tối đa số lao động sống được sử dụng, vừa có xu hướng giảm tối thiểu lao động cần thiết cho mỗi đơn vị lao động ấy — hai lực kéo ngược chiều định hình toàn bộ động lực tích lũy.',
+  body:`
+  <h4>Hai xu hướng đối lập của tư bản</h4>
+  <p>Mác tổng kết Phần thứ nhất bằng việc nêu bật một mâu thuẫn nội tại vận động xuyên suốt: tư bản, xét như một tổng thể mang tính hệ thống, đồng thời có <b>xu hướng (1) mở rộng tối đa số lượng lao động sống mà nó sử dụng</b> (vì càng nhiều lao động sống được đưa vào vòng quay tư bản thì càng nhiều cơ hội tạo giá trị thặng dư), và <b>xu hướng (2) rút giảm tối thiểu phần lao động cần thiết</b> trong mỗi đơn vị lao động ấy (để tối đa hóa tỷ lệ lao động thặng dư).</p>
+  <h4>Hệ quả: tư bản vừa "cần" lao động, vừa muốn "tiết kiệm" lao động</h4>
+  <p>Đây là nghịch lý trung tâm mà Mác để lại như câu hỏi mở cho các phần tiếp theo (đặc biệt là Phần thứ hai, Quá trình lưu thông): nếu tư bản không ngừng tìm cách giảm lao động cần thiết trên mỗi đơn vị sản phẩm (qua máy móc, tăng năng suất), thì về lâu dài xu hướng này có mâu thuẫn với chính nhu cầu MỞ RỘNG sử dụng lao động sống (để tăng tổng khối lượng giá trị thặng dư) hay không? Mác chưa giải quyết trọn vẹn mâu thuẫn này ở đây — nó sẽ được triển khai đầy đủ hơn khi bàn đến quy luật tích lũy tư bản và xu hướng khủng hoảng ở các phần sau của "Chương về Tư bản".</p>
+  <h4>Vị trí của mục này trong toàn bộ cấu trúc</h4>
+  <p>Việc kết thúc Phần thứ nhất bằng một MÂU THUẪN chưa giải quyết (thay vì một kết luận đóng) là đặc trưng phương pháp luận của Mác trong Grundrisse: mỗi phần không khép lại một hệ thống hoàn chỉnh, mà mở ra động lực nội tại thúc đẩy phân tích tiến sang cấp độ cụ thể hơn — ở đây là Phần thứ hai: Quá trình lưu thông của tư bản, nơi Mác sẽ xem xét tư bản không chỉ trong khuôn khổ một chu kỳ sản xuất đơn lẻ, mà trong vận động tuần hoàn liên tục của toàn bộ hệ thống.</p>
+  `,
+  concepts:[
+    {t:'Hai xu hướng mâu thuẫn của tư bản', d:'(1) Tăng tối đa lao động sống được sử dụng (mở rộng quy mô) đối lập với (2) Giảm tối thiểu lao động cần thiết trên mỗi đơn vị (tăng năng suất, cơ giới hóa) — mâu thuẫn nội tại định hình động lực tích lũy tư bản.'},
+  ],
+  quotes:[],
+  sig:'Câu kết mở này là bản lề dẫn sang Phần thứ hai (Quá trình lưu thông của tư bản) — nơi mâu thuẫn giữa mở rộng sử dụng lao động và cắt giảm lao động cần thiết sẽ được phân tích ở quy mô toàn hệ thống, dẫn tới các khái niệm sản xuất thừa và giới hạn của sản xuất tư bản chủ nghĩa.'
+},
+];
+
+const GROUPS = [
+  {id:'gA', label:'A) Sự chuyển hóa của tiền thành tư bản', pages:'~262–370'},
+  {id:'gB', label:'B) Quá trình lao động & quá trình tăng giá trị', pages:'~370–527'},
+];
+
+const GLOSSARY = [
+  {t:'Tiền không phải thuộc tính tự nhiên', d:'Chức năng tiền tệ của vàng/bạc là kết quả của một quá trình xã hội, không phải thuộc tính vật lý — dẫn chứng Peru/Mê-hi-cô.'},
+  {t:'Bình đẳng tư sản là thực, không phải ảo tưởng', d:'Ở cấp độ lưu thông giản đơn, các chủ thể trao đổi thực sự bình đẳng — tiền đề để chỉ ra bất bình đẳng nảy sinh từ sự PHÁT TRIỂN, không phải VI PHẠM, nguyên tắc này.'},
+  {t:'Tư bản ≠ tổng các giá trị', d:'Phê phán Say: phép cộng giản đơn (tích lũy tiền) không tạo ra tư bản — tư bản là một QUAN HỆ, không phải một khối lượng.'},
+  {t:'T-H-H-T', d:'Công thức mở đầu: tiền đổi lấy hàng hóa, hàng hóa lại đổi lấy tiền — hình thức biểu hiện đầu tiên, chưa hoàn chỉnh, của tư bản.'},
+  {t:'Giá trị trao đổi tự bảo tồn', d:'Đặc trưng định nghĩa tư bản: khác giá trị trao đổi giản đơn (biến mất khi thực hiện), giá trị trao đổi dạng tư bản được duy trì qua một chu trình không ngừng lặp lại.'},
+  {t:'Hai quá trình tách biệt trong trao đổi TB-lao động', d:'(1) Mua bán sức lao động lấy tiền công; (2) Tiêu dùng sức lao động trong sản xuất — hai quá trình khác thời gian, khác chất.'},
+  {t:'Tiền công = thời gian lao động tái sản xuất người công nhân', d:'Nguyên lý định giá sức lao động: dựa trên chi phí lao động xã hội cần thiết để duy trì bản thân người công nhân, không dựa trên giá trị sản phẩm anh ta tạo ra.'},
+  {t:'"Lao động là chất men"', d:'Ẩn dụ: lao động sống, khi tiếp xúc với khối tư bản "chết cứng", làm nó "lên men" — biến tồn tại tĩnh thành quá trình sản xuất sống động.'},
+  {t:'Lao động vật hóa / lao động sống', d:'Cặp phạm trù nền tảng: tư bản = lao động quá khứ đã kết tinh (thụ động); lao động sống = hoạt động hiện tại, có khả năng tạo giá trị mới (chủ động).'},
+  {t:'Ba thành phần của tư bản: nguyên liệu, công cụ, giá cả lao động', d:'Chỉ thành phần thứ ba (trao đổi lấy sức lao động) tạo ra giá trị MỚI; hai thành phần đầu chỉ chuyển dịch giá trị có sẵn.'},
+  {t:'"Đối với công nhân là trao đổi, đối với tư bản thì không"', d:'Bất đối xứng trung tâm: cùng giao dịch, từ phía công nhân là trao đổi ngang giá; từ phía tư bản PHẢI tạo ra giá trị dư thừa để có ý nghĩa kinh tế.'},
+  {t:'Thất bại của kinh tế học cổ điển giải thích lợi nhuận', d:'Ricardo, Smith nhận ra hiện tượng lợi nhuận nhưng không truy nguyên tới lao động thặng dư không trả công — thường quy về "công lao" quản lý hay rủi ro.'},
+  {t:'Giá trị mới/giờ không đổi khi năng suất tăng', d:'Tăng năng suất làm tăng SỐ LƯỢNG sản phẩm, không tự động tăng LƯỢNG GIÁ TRỊ do một giờ lao động trừu tượng tạo ra.'},
+  {t:'Giá trị thặng dư tuyệt đối', d:'Tăng bóc lột bằng cách kéo dài độ dài tuyệt đối ngày lao động, vượt quá lao động cần thiết — hình thức sơ khai, trực tiếp.'},
+  {t:'Giá trị thặng dư tương đối', d:'Tăng bóc lột bằng cách rút ngắn lao động cần thiết (nhờ tăng năng suất), giữ nguyên độ dài ngày lao động — đặc trưng CNTB trưởng thành.'},
+  {t:'Tư bản bất biến (c)', d:'Phần tư bản (nguyên liệu, công cụ) — giá trị được bảo toàn, chuyển nguyên vào sản phẩm, không tự sinh thêm giá trị mới.'},
+  {t:'Tư bản khả biến (v)', d:'Phần tư bản trao đổi lấy sức lao động — duy nhất có khả năng tự nhân giá trị của mình lên vì đổi lấy lao động sống.'},
+  {t:'Ví dụ số học 100 ta-le (50+40+10)', d:'Mô hình Mác dùng chứng minh: 60 ta-le (nguyên liệu+công cụ) được bảo toàn; 40 ta-le tiền công qua 8 giờ lao động tạo 80 ta-le giá trị mới.'},
+  {t:'Tỷ suất lợi nhuận vs. tỷ suất giá trị thặng dư', d:'Tỷ suất GTTD = m/v (so với phần khả biến); tỷ suất lợi nhuận = m/(c+v) — so với toàn bộ tư bản, luôn nhỏ hơn khi c>0.'},
+  {t:'Hai xu hướng mâu thuẫn của tư bản', d:'Tăng tối đa lao động sống được sử dụng đối lập với giảm tối thiểu lao động cần thiết trên mỗi đơn vị — mâu thuẫn nội tại định hình động lực tích lũy.'},
+];
+
+let currentId = SECTIONS[0].id;
+let readSet = new Set();
+
+function buildFlow(){
+  const row = document.getElementById('flowRow');
+  row.innerHTML = '';
+  SECTIONS.forEach((s,i)=>{
+    const pill = document.createElement('span');
+    pill.className = 'flow-pill' + (s.id===currentId?' active':'');
+    pill.textContent = s.title.replace(/^[AB]\d+\.\s*/,'');
+    pill.onclick = ()=>goTo(s.id);
+    row.appendChild(pill);
+    if(i < SECTIONS.length-1){
+      const arrow = document.createElement('span');
+      arrow.className = 'flow-arrow';
+      arrow.textContent = '→';
+      row.appendChild(arrow);
+    }
+  });
+}
+
+function buildSidebar(){
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = '';
+  GROUPS.forEach(g=>{
+    const items = SECTIONS.filter(s=>s.grp===g.id);
+    if(!items.length) return;
+    const grpDiv = document.createElement('div');
+    grpDiv.className = 'grp';
+    grpDiv.innerHTML = `<div class="grp-title">${g.label}<span class="grp-pages"> ${g.pages}</span></div>`;
+    items.forEach(s=>{
+      const btn = document.createElement('button');
+      btn.className = 'navitem' + (s.id===currentId?' active':'') + (readSet.has(s.id)?' read':'');
+      btn.innerHTML = `${s.title}<span class="np">tr.${s.page}</span>`;
+      btn.onclick = ()=>goTo(s.id);
+      grpDiv.appendChild(btn);
+    });
+    sb.appendChild(grpDiv);
+  });
+}
+
+function renderPanel(){
+  const s = SECTIONS.find(x=>x.id===currentId);
+  const idx = SECTIONS.findIndex(x=>x.id===currentId);
+  readSet.add(currentId);
+  document.getElementById('progressLabel').textContent = readSet.size + '/' + SECTIONS.length + ' mục đã xem';
+
+  let conceptsHtml = '';
+  if(s.concepts && s.concepts.length){
+    conceptsHtml = `<div class="box box-concepts"><div class="box-title">Khái niệm cốt lõi</div>` +
+      s.concepts.map(c=>`<div class="concept"><span class="cterm">${c.t}</span> — <span class="cdef">${c.d}</span></div>`).join('') +
+      `</div>`;
+  }
+  let quotesHtml = '';
+  if(s.quotes && s.quotes.length){
+    quotesHtml = `<div class="box box-quotes"><div class="box-title">Trích dẫn tiêu biểu</div>` +
+      s.quotes.map(q=>`<div class="quote">${q.q}<span class="qsrc">${q.s}</span></div>`).join('') +
+      `</div>`;
+  }
+  let sigHtml = s.sig ? `<div class="box box-sig"><div class="box-title">Ý nghĩa lý luận</div><p>${s.sig}</p></div>` : '';
+
+  document.getElementById('panel').innerHTML = `
+    <div class="p-head">
+      <div class="p-kicker">${s.flagship?'★ Mục trọng tâm · ':''}Tr. ${s.page}</div>
+      <h2>${s.title}</h2>
+      <p class="p-teaser">${s.teaser}</p>
+    </div>
+    <div class="p-body">
+      ${s.body}
+      ${conceptsHtml}
+      ${quotesHtml}
+      ${sigHtml}
+    </div>
+    <div class="navbtns">
+      <button class="navbtn" id="prevBtn" ${idx===0?'disabled':''}>← ${idx>0?SECTIONS[idx-1].title:''}</button>
+      <button class="navbtn" id="nextBtn" ${idx===SECTIONS.length-1?'disabled':''}>${idx<SECTIONS.length-1?SECTIONS[idx+1].title:''} →</button>
+    </div>
+  `;
+  if(idx>0) document.getElementById('prevBtn').onclick = ()=>goTo(SECTIONS[idx-1].id);
+  if(idx<SECTIONS.length-1) document.getElementById('nextBtn').onclick = ()=>goTo(SECTIONS[idx+1].id);
+}
+
+function goTo(id){
+  currentId = id;
+  buildFlow();
+  buildSidebar();
+  renderPanel();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function buildGlossary(){
+  const grid = document.getElementById('cardGrid');
+  grid.innerHTML = '';
+  GLOSSARY.forEach((g)=>{
+    const card = document.createElement('div');
+    card.className = 'flashcard';
+    card.innerHTML = `<div class="fc-inner">
+      <div class="fc-face fc-front">${g.t}</div>
+      <div class="fc-face fc-back">${g.d}</div>
+    </div>`;
+    card.onclick = ()=>card.classList.toggle('flipped');
+    grid.appendChild(card);
+  });
+}
+
+function openGlossary(){ document.getElementById('modalBg').classList.add('open'); }
+function closeGlossary(){ document.getElementById('modalBg').classList.remove('open'); }
+document.getElementById('modalBg').addEventListener('click', (e)=>{
+  if(e.target.id==='modalBg') closeGlossary();
+});
+
+buildFlow();
+buildSidebar();
+renderPanel();
+buildGlossary();
+</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tập 46 — Bản đồ Tri thức Tổng hợp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,600;0,700;0,400;1,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #EDE6D2; --paper-2: #E4DAC0; --paper-3: #F7F2E6;
+    --ink: #211D16; --ink-soft: #5B5344; --ink-faint: #8A8168;
+    --red: #8C2F26; --navy: #223652; --gold: #8A6A24; --gold-bg: #F1E6C6; --green: #3F5A3D;
+    --line: #C9BEA0; --line-soft: #DCD3B9;
+    --shadow: 0 3px 14px rgba(33,29,22,0.10);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:980px;margin:0 auto;padding:30px 22px 90px;}
+  a{color:inherit;text-decoration:none;}
+
+  header{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:8px;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:8px;}
+  h1{font-family:'Noto Serif',serif;font-weight:700;font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em;}
+  h1 em{font-style:italic;color:var(--red);}
+  .subtitle{font-size:14.5px;color:var(--ink-soft);margin:0;max-width:680px;line-height:1.55;}
+  .stats{display:flex;gap:0;margin-top:20px;border-top:1px solid var(--line);flex-wrap:wrap;}
+  .stat{flex:1;min-width:120px;padding:12px 16px 4px 0;border-right:1px solid var(--line);}
+  .stat:last-child{border-right:none;}
+  .stat .n{font-family:'Noto Serif',serif;font-weight:700;font-size:22px;color:var(--ink);display:block;}
+  .stat .l{font-size:10.5px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.05em;}
+
+  .timeline{margin:26px 0 30px;}
+  .tl-track{display:flex;height:44px;border:1px solid var(--ink);}
+  .tl-seg{display:flex;align-items:center;justify-content:center;color:var(--paper-3);font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:600;border-right:1px solid rgba(0,0,0,.15);}
+  .tl-seg:last-child{border-right:none;}
+  .tl-seg.p1{background:var(--red);flex:2.1;}
+  .tl-seg.p2{background:var(--navy);flex:1;}
+  .tl-seg.p3{background:var(--gold);flex:5.4;}
+  .tl-seg.p4{background:var(--green);flex:2.3;}
+
+  .part{margin:36px 0 18px;}
+  .part-head{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:14px;}
+  .part-num{font-family:'Noto Serif',serif;font-weight:700;font-size:26px;color:var(--red);}
+  .part-title{font-family:'Noto Serif',serif;font-weight:700;font-size:18px;}
+  .part-sub{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);margin-left:auto;}
+
+  .subgroup{margin:18px 0 8px;padding-left:2px;}
+  .subgroup-label{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--navy);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;font-weight:600;}
+
+  .card{
+    display:flex;align-items:center;gap:16px;
+    background:var(--paper-3);border:1px solid var(--line);
+    padding:14px 18px;margin-bottom:8px;
+    cursor:pointer;transition:box-shadow .15s ease, transform .1s ease;
+  }
+  .card:hover{box-shadow:var(--shadow);transform:translateX(2px);}
+  .card.framework{border-left:4px solid var(--ink);background:var(--paper-2);}
+  .card.flagship{border-left:4px solid var(--gold);}
+  .card:not(.framework):not(.flagship){border-left:4px solid var(--navy);}
+  .card-num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);flex:0 0 22px;}
+  .card-body{flex:1;min-width:0;}
+  .card-title{font-family:'Noto Serif',serif;font-weight:700;font-size:15px;color:var(--ink);display:flex;align-items:center;gap:6px;}
+  .card-desc{font-size:12.5px;color:var(--ink-soft);margin-top:3px;line-height:1.5;}
+  .card-meta{flex:0 0 auto;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-faint);}
+  .card-meta .pages{display:block;color:var(--ink-soft);font-weight:600;}
+  .star{color:var(--gold);font-size:12px;}
+  .arrow{flex:0 0 16px;color:var(--ink-faint);font-size:16px;}
+
+  footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;line-height:1.6;}
+
+  @media (max-width:640px){
+    h1{font-size:26px;}
+    .card{flex-wrap:wrap;}
+    .card-meta{flex:1 1 100%;text-align:left;margin-top:4px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">C. Mác — Toàn tập C.Mác và Ph.Ăng-ghen · Tập 46, Phần I &amp; II</div>
+    <h1>Bản đồ Tri thức <em>Tổng hợp</em></h1>
+    <p class="subtitle">"Các bản thảo kinh tế những năm 1857–1859" — <b>Grundrisse</b>. Toàn bộ loạt 11 dashboard, từ khung cấu trúc tổng quan đến dòng cuối cùng nơi bản thảo dừng lại đột ngột. Bấm vào bất kỳ mục nào để mở dashboard tương ứng.</p>
+    <div class="stats">
+      <div class="stat"><span class="n">1.875</span><span class="l">Trang gốc</span></div>
+      <div class="stat"><span class="n">11</span><span class="l">Dashboard</span></div>
+      <div class="stat"><span class="n">76</span><span class="l">Mục chi tiết</span></div>
+      <div class="stat"><span class="n">1857–59</span><span class="l">Thời gian viết</span></div>
+      <div class="stat"><span class="n">1939</span><span class="l">Công bố toàn văn</span></div>
+    </div>
+  </header>
+
+  <div class="timeline">
+    <div class="tl-track">
+      <div class="tl-seg p1">Lời nói đầu</div>
+      <div class="tl-seg p2">Tiền tệ</div>
+      <div class="tl-seg p3">Chương về Tư bản</div>
+      <div class="tl-seg p4">Bổ sung</div>
+    </div>
+  </div>
+
+  <!-- FRAMEWORK -->
+  <div class="part">
+    <div class="part-head">
+      <span class="part-num">○</span>
+      <span class="part-title">Khung cấu trúc tổng quan</span>
+      <span class="part-sub">toàn bộ 2 phần P1+P2</span>
+    </div>
+    <a class="card framework" href="tong-quan.html">
+      <span class="card-num">—</span>
+      <span class="card-body">
+        <span class="card-title">Bản đồ tri thức Tập 46 (khung điều hướng)</span>
+        <span class="card-desc">Cây cấu trúc đầy đủ của cả hai phần vật lý (P1 765tr + P2 1.110tr) trước khi đi sâu — điểm khởi đầu nếu bạn muốn xem toàn cảnh trước.</span>
+      </span>
+      <span class="card-meta">tổng quan</span>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+
+  <!-- PART I -->
+  <div class="part">
+    <div class="part-head">
+      <span class="part-num">I</span>
+      <span class="part-title">Lời nói đầu 1857</span>
+      <span class="part-sub">tr.9–65 · P1</span>
+    </div>
+    <a class="card" href="loi-noi-dau.html">
+      <span class="card-num">1</span>
+      <span class="card-body">
+        <span class="card-title">Lời nói đầu <em>(Nhập đề)</em></span>
+        <span class="card-desc">Phương pháp "trừu tượng lên cụ thể", phê phán Hê-ghen, và đoạn về nghệ thuật Hy Lạp.</span>
+      </span>
+      <span class="card-meta"><span class="pages">6 mục</span>~44tr</span>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+
+  <!-- PART II -->
+  <div class="part">
+    <div class="part-head">
+      <span class="part-num">II</span>
+      <span class="part-title">Chương về Tiền tệ</span>
+      <span class="part-sub">tr.66–262 · P1</span>
+    </div>
+    <a class="card" href="chuong-tien-te.html">
+      <span class="card-num">2</span>
+      <span class="card-body">
+        <span class="card-title">Chương về Tiền tệ</span>
+        <span class="card-desc">Phê phán "tiền lao động" của Pru-đông · ba nấc thang lịch sử xã hội · ba chức năng của tiền · bước chuyển sang tư bản.</span>
+      </span>
+      <span class="card-meta"><span class="pages">10 mục</span>~196tr</span>
+      <span class="arrow">→</span>
+    </a>
+  </div>
+
+  <!-- PART III: CHUONG VE TU BAN -->
+  <div class="part">
+    <div class="part-head">
+      <span class="part-num">III</span>
+      <span class="part-title">Chương về Tư bản</span>
+      <span class="part-sub">tr.262–~932 · P1+P2</span>
+    </div>
+
+    <div class="subgroup">
+      <div class="subgroup-label">Phần thứ nhất — Quá trình sản xuất của tư bản</div>
+      <a class="card" href="chuong-tu-ban-phan1.html">
+        <span class="card-num">3</span>
+        <span class="card-body">
+          <span class="card-title">Quá trình sản xuất của tư bản</span>
+          <span class="card-desc">Trao đổi tư bản-lao động · lao động thặng dư · lần đầu tiên tư bản bất biến/khả biến (ví dụ 100 ta-le).</span>
+        </span>
+        <span class="card-meta"><span class="pages">14 mục</span>~265tr</span>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+
+    <div class="subgroup">
+      <div class="subgroup-label">Phần thứ hai — Quá trình lưu thông của tư bản</div>
+      <a class="card" href="tich-luy-tu-ban.html">
+        <span class="card-num">4</span>
+        <span class="card-body">
+          <span class="card-title">A) Tái sản xuất và Tích lũy Tư bản</span>
+          <span class="card-desc">Ba quá trình của tư bản · xu hướng tạo thị trường thế giới · tích lũy ban đầu.</span>
+        </span>
+        <span class="card-meta"><span class="pages">6 mục</span>~115tr</span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card flagship" href="hinh-thuc-co-truoc-sxtbcn.html">
+        <span class="card-num">5</span>
+        <span class="card-body">
+          <span class="card-title"><span class="star">★</span> B) Những Hình thức Có trước Nền SX Tư bản Chủ nghĩa</span>
+          <span class="card-desc">Đoạn nổi tiếng nhất về lịch sử-xã hội học: hình thức sở hữu châu Á, cổ đại, Giéc-manh — và sự tan rã tất yếu của chúng.</span>
+        </span>
+        <span class="card-meta"><span class="pages">7 mục</span>~71tr</span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card" href="tuan-hoan-chu-chuyen.html">
+        <span class="card-num">6</span>
+        <span class="card-body">
+          <span class="card-title">C) Tuần hoàn và Chu chuyển của Tư bản</span>
+          <span class="card-desc">Tiếp tục trong P2 — các giai đoạn chu chuyển, tốc độ lưu thông.</span>
+        </span>
+        <span class="card-meta"><span class="pages">6 mục</span>~66tr</span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card" href="hoc-thuyet-tu-san-gttd.html">
+        <span class="card-num">7</span>
+        <span class="card-body">
+          <span class="card-title">D) Học thuyết Tư sản về Giá trị Thặng dư và Lợi nhuận</span>
+          <span class="card-desc">Phê phán trực diện Ramsay, Wakefield, Malthus, Bailey, Wade, Ricardo, Sismondi, Smith.</span>
+        </span>
+        <span class="card-meta"><span class="pages">7 mục</span>~128tr</span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card flagship" href="tu-ban-co-dinh-luu-dong.html">
+        <span class="card-num">8</span>
+        <span class="card-body">
+          <span class="card-title"><span class="star">★</span> E) Tư bản Cố định và Tư bản Lưu động</span>
+          <span class="card-desc">"Fragment on Machines" — máy móc là "cơ quan của bộ óc con người", trí tuệ phổ biến, thời gian nhàn rỗi CNTB vs. CNCS.</span>
+        </span>
+        <span class="card-meta"><span class="pages">9 mục</span>~239tr</span>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+
+    <div class="subgroup">
+      <div class="subgroup-label">Phần thứ ba — Tư bản với tính cách là nguồn mang lại lợi tức, lợi nhuận</div>
+      <a class="card flagship" href="gttd-thanh-loi-nhuan.html">
+        <span class="card-num">9</span>
+        <span class="card-body">
+          <span class="card-title"><span class="star">★</span> A) Sự Chuyển hóa Giá trị Thặng dư thành Lợi nhuận</span>
+          <span class="card-desc">Quy luật tỷ suất lợi nhuận có xu hướng giảm sút — trình bày lần đầu bằng bảng số liệu chính xác.</span>
+        </span>
+        <span class="card-meta"><span class="pages">4 mục</span>~62tr</span>
+        <span class="arrow">→</span>
+      </a>
+      <a class="card flagship" href="nhung-diem-bo-sung.html">
+        <span class="card-num">10</span>
+        <span class="card-body">
+          <span class="card-title"><span class="star">★</span> B) Những Điểm Bổ sung</span>
+          <span class="card-desc">19 ghi chép nghiên cứu rời — máy móc/lao động thặng dư, lợi tức, thương nhân → nhà TB — kết thúc đúng điểm bản thảo gốc "bị đứt quãng".</span>
+        </span>
+        <span class="card-meta"><span class="pages">7 mục</span>~183tr</span>
+        <span class="arrow">→</span>
+      </a>
+    </div>
+  </div>
+
+  <footer>
+    Nguồn: C.Mác và Ph.Ăngghen Toàn tập, Tập 46, Phần I &amp; II (bản dịch từ tiếng Nga, NXB Chính trị Quốc gia – Sự thật) · Toàn văn Grundrisse der Kritik der politischen Oekonomie, viết 10/1857–5/1858, công bố toàn văn lần đầu 1939 · File này chỉ điều hướng — mở từng dashboard để xem nội dung chi tiết · Lưu tất cả 11 file HTML trong cùng một thư mục để các liên kết hoạt động.
+  </footer>
+</div>
+</body>
+</html>

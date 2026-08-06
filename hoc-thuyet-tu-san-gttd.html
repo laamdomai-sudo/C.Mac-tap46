@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Học thuyết Tư sản về Giá trị Thặng dư — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,600;0,700;0,400;1,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #EDE6D2; --paper-2: #E4DAC0; --paper-3: #F7F2E6;
+    --ink: #211D16; --ink-soft: #5B5344; --ink-faint: #8A8168;
+    --red: #8C2F26; --navy: #223652; --gold: #8A6A24; --gold-bg: #F1E6C6; --green: #3F5A3D;
+    --line: #C9BEA0; --line-soft: #DCD3B9;
+    --shadow: 0 3px 14px rgba(33,29,22,0.10);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1240px;margin:0 auto;padding:26px 22px 90px;}
+  header{border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:18px;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--red);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+  .titlebar{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;}
+  h1{font-family:'Noto Serif',serif;font-weight:700;font-size:26px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em;}
+  h1 em{font-style:italic;color:var(--red);}
+  .subtitle{font-size:14px;color:var(--ink-soft);margin:0;max-width:640px;line-height:1.5;}
+  .glossbtn{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.03em;background:var(--ink);color:var(--paper-3);border:none;padding:10px 16px;cursor:pointer;white-space:nowrap;}
+  .glossbtn:hover{background:var(--red);}
+  .progress{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);}
+  .flow{margin:20px 0 24px;}
+  .flow-label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-faint);margin-bottom:8px;}
+  .flow-row{display:flex;flex-wrap:wrap;gap:6px;}
+  .flow-pill{font-family:'IBM Plex Mono',monospace;font-size:11px;border:1px solid var(--line);background:var(--paper-3);padding:6px 10px;cursor:pointer;color:var(--ink-soft);transition:all .12s ease;}
+  .flow-pill:hover{border-color:var(--ink);color:var(--ink);}
+  .flow-pill.active{background:var(--ink);color:var(--paper-3);border-color:var(--ink);}
+  .flow-arrow{color:var(--ink-faint);align-self:center;font-size:11px;}
+  .layout{display:grid;grid-template-columns:250px 1fr;gap:22px;align-items:start;}
+  .sidebar{position:sticky;top:16px;}
+  .grp{margin-bottom:14px;}
+  .grp-title{font-family:'Noto Serif',serif;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);padding:6px 0;border-bottom:1px solid var(--ink);margin-bottom:4px;}
+  .grp-pages{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);font-weight:400;text-transform:none;letter-spacing:0;}
+  .navitem{display:block;width:100%;text-align:left;background:none;border:none;padding:7px 8px;font-family:'Inter',sans-serif;font-size:12.5px;color:var(--ink-soft);cursor:pointer;border-left:3px solid transparent;line-height:1.35;}
+  .navitem:hover{background:var(--paper-2);color:var(--ink);}
+  .navitem.active{background:var(--paper-3);border-left-color:var(--red);color:var(--ink);font-weight:600;box-shadow:var(--shadow);}
+  .navitem .np{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--ink-faint);display:block;margin-top:1px;}
+  .navitem.read::before{content:"✓ ";color:var(--green);font-weight:700;}
+  .panel{background:var(--paper-3);border:1px solid var(--line);box-shadow:var(--shadow);}
+  .p-head{padding:22px 30px 18px;border-bottom:2px solid var(--ink);}
+  .p-kicker{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+  .p-head h2{font-family:'Noto Serif',serif;font-size:21px;margin:0 0 8px;line-height:1.2;}
+  .p-teaser{font-size:14.5px;color:var(--ink-soft);line-height:1.6;margin:0;max-width:760px;}
+  .p-body{padding:22px 30px 34px;max-width:800px;}
+  .p-body h4{font-family:'Noto Serif',serif;font-size:16px;font-weight:700;margin:26px 0 10px;padding-top:14px;border-top:1px solid var(--line-soft);color:var(--ink);}
+  .p-body h4:first-child{margin-top:0;padding-top:0;border-top:none;}
+  .p-body p{font-size:14px;line-height:1.75;color:var(--ink);margin:0 0 13px;}
+  .p-body ul, .p-body ol{margin:0 0 13px;padding-left:20px;}
+  .p-body li{font-size:14px;line-height:1.7;color:var(--ink);margin-bottom:7px;}
+  .p-body b{color:var(--ink);}
+  .box{margin:16px 0;padding:14px 18px;border:1px solid var(--line);background:var(--paper-2);}
+  .box-concepts{border-left:4px solid var(--navy);} .box-concepts .box-title{color:var(--navy);}
+  .box-quotes{border-left:4px solid var(--gold);background:var(--gold-bg);} .box-quotes .box-title{color:var(--gold);}
+  .box-sig{border-left:4px solid var(--green);} .box-sig .box-title{color:var(--green);}
+  .box-title{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:9px;}
+  .concept{margin-bottom:9px;} .concept:last-child{margin-bottom:0;}
+  .concept .cterm{font-weight:700;font-size:13px;color:var(--ink);}
+  .concept .cdef{font-size:13px;color:var(--ink-soft);line-height:1.55;}
+  .quote{font-size:13.5px;font-style:italic;color:var(--ink);line-height:1.6;margin-bottom:8px;padding-left:12px;border-left:2px solid var(--gold);}
+  .quote:last-child{margin-bottom:0;}
+  .quote .qsrc{display:block;font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);margin-top:3px;}
+  .p-body .box p{margin-bottom:6px;font-size:13.5px;}
+  .navbtns{display:flex;justify-content:space-between;padding:16px 30px;border-top:1px solid var(--line);}
+  .navbtn{font-family:'IBM Plex Mono',monospace;font-size:11.5px;background:none;border:1px solid var(--ink);padding:8px 14px;cursor:pointer;color:var(--ink);}
+  .navbtn:hover{background:var(--ink);color:var(--paper-3);}
+  .navbtn:disabled{opacity:.3;cursor:default;} .navbtn:disabled:hover{background:none;color:var(--ink);}
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(33,29,22,.55);z-index:50;padding:40px 20px;overflow-y:auto;}
+  .modal-bg.open{display:block;}
+  .modal{max-width:920px;margin:0 auto;background:var(--paper-3);border:1px solid var(--ink);}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 26px;border-bottom:2px solid var(--ink);}
+  .modal-head h3{font-family:'Noto Serif',serif;font-size:20px;margin:0;}
+  .modal-close{background:none;border:1px solid var(--ink);width:30px;height:30px;cursor:pointer;font-size:15px;}
+  .modal-sub{padding:10px 26px 0;font-size:12.5px;color:var(--ink-faint);}
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:20px 26px 26px;}
+  .flashcard{perspective:1000px;height:130px;cursor:pointer;}
+  .fc-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;}
+  .flashcard.flipped .fc-inner{transform:rotateY(180deg);}
+  .fc-face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line);padding:14px;display:flex;align-items:center;justify-content:center;text-align:center;}
+  .fc-front{background:var(--navy);color:var(--paper-3);font-family:'Noto Serif',serif;font-weight:600;font-size:15px;}
+  .fc-back{background:var(--paper-2);transform:rotateY(180deg);font-size:12px;line-height:1.5;color:var(--ink-soft);}
+  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;line-height:1.6;}
+  @media (max-width:820px){ .layout{grid-template-columns:1fr;} .sidebar{position:static;} h1{font-size:20px;} .p-head, .p-body{padding-left:18px;padding-right:18px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">
+      <span>C.MÁC · TẬP 46 PHẦN II · CHƯƠNG VỀ TƯ BẢN, PHẦN THỨ HAI (D) · ~128 TRANG</span>
+      <span class="progress" id="progressLabel">0/7 mục đã xem</span>
+    </div>
+    <div class="titlebar">
+      <div>
+        <h1>Học thuyết Tư sản về <em>Giá trị Thặng dư</em> và Lợi nhuận</h1>
+        <p class="subtitle">Mác đọc và phê phán trực diện Ramsay, Wakefield, Malthus, Bailey, Wade, Ricardo, Sismondi, Smith — tiền thân trực tiếp của "Học thuyết về giá trị thặng dư" (Tập 26).</p>
+      </div>
+      <button class="glossbtn" onclick="openGlossary()">⚑ BẢNG THUẬT NGỮ (16 flashcard)</button>
+    </div>
+  </header>
+
+  <div class="flow">
+    <div class="flow-label">Sơ đồ lập luận — bấm để đến mục tương ứng</div>
+    <div class="flow-row" id="flowRow"></div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar"></nav>
+    <div class="panel" id="panel"></div>
+  </div>
+
+  <footer>
+    Nguồn: C.Mác và Ph.Ăngghen Toàn tập, Tập 46, Phần II (bản dịch từ tiếng Nga, NXB Chính trị Quốc gia – Sự thật) · "Chương nói về Tư bản — Phần thứ hai, mục D) Các học thuyết tư sản về giá trị thặng dư và lợi nhuận" · Dashboard thứ 7 trong loạt Grundrisse (nối tiếp mục C đã hoàn thành) · Nội dung xác minh qua OCR toàn văn bản dịch tiếng Việt (P2 không có lớp văn bản sạch).
+  </footer>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-head"><h3>Bảng thuật ngữ cốt lõi</h3><button class="modal-close" onclick="closeGlossary()">✕</button></div>
+    <div class="modal-sub">Bấm vào thẻ để lật xem định nghĩa · 16 khái niệm xuyên suốt mục này</div>
+    <div class="card-grid" id="cardGrid"></div>
+  </div>
+</div>
+
+<script>
+const SECTIONS = [
+{ id:'s1', title:'1. Ram-xây và sự nhầm lẫn về nguồn gốc giá trị', page:'~78–100', flagship:true,
+  teaser:'Ramsay tuyên bố "tư bản là nguồn đẻ ra giá trị không phụ thuộc vào lao động" — Mác vạch trần: đây là sự nhầm lẫn giữa lao động ĐÃ HAO PHÍ vào tư bản và lao động mà tư bản CÓ THỂ SỬ DỤNG (lao động sống), hai đại lượng hoàn toàn khác nhau.',
+  body:`
+  <h4>Trích dẫn trực tiếp Ramsay</h4>
+  <p>Mác mở mục bằng trích dẫn dài từ George Ramsay (<i>An Essay on the Distribution of Wealth</i>, Edinburgh, 1836): <b>"Điều này cho thấy tư bản có thể điều tiết giá trị mà không phụ thuộc vào lao động"</b> và mạnh mẽ hơn: <b>"Tư bản là nguồn đẻ ra giá trị không phụ thuộc vào lao động."</b> Ramsay minh họa bằng ví dụ: hai tư bản giá trị bằng nhau, một là tư bản lưu động (do 100 công nhân tạo ra) sẽ "sử dụng" tới 150 công nhân trong sản xuất tiếp theo — trong khi tư bản cố định (rượu vang ủ trong hầm) vẫn chỉ mang giá trị của 100 công nhân dù để lâu tương đương.</p>
+  <h4>Sự nhầm lẫn cốt lõi: "lao động đã hao phí" vs. "lao động tư bản có thể sử dụng"</h4>
+  <p>Mác chỉ thẳng sai lầm của Ramsay: có sự nhầm lẫn lớn giữa <b>lao động được chi phí VÀO tư bản</b> (tức lao động quá khứ đã kết tinh trong tư bản lưu động) và <b>lao động mà tư bản SẼ SỬ DỤNG</b> (tức lao động sống mà tư bản có quyền chi phối nhờ mua được sức lao động). Tư bản lưu động — bản chất là quỹ tư liệu sinh hoạt — được đem trao đổi lấy SỨC LAO ĐỘNG; và chính vì lao động sống luôn tạo ra NHIỀU giá trị hơn giá trị của bản thân sức lao động (tiền công), nên "tư bản dùng để trả lương" luôn "sử dụng" được nhiều lao động hơn số lao động đã kết tinh trong chính nó — không phải vì tư bản có phép màu tạo giá trị độc lập, mà chính xác vì cơ chế giá trị thặng dư đã trình bày ở các mục trước.</p>
+  <h4>Vì sao rượu vang (tư bản cố định) không "sử dụng" thêm lao động</h4>
+  <p>Mác giải thích khác biệt Ramsay bỏ lỡ: rượu vang trong hầm không được trao đổi lấy sức lao động sống — nó chỉ đơn thuần TỒN TẠI, chờ quá trình tự nhiên (lên men, ủ chín) làm tăng giá trị sử dụng, không liên quan gì đến việc "sử dụng" thêm lao động theo nghĩa kinh tế. Nhầm lẫn của Ramsay nằm ở chỗ ông so sánh hai loại tư bản có chức năng hoàn toàn khác nhau (một là quỹ trả lương, một là hàng hóa đang chờ hoàn thiện tự nhiên) như thể chúng cùng loại.</p>
+  `,
+  concepts:[
+    {t:'Lao động đã hao phí vs. lao động tư bản có thể sử dụng', d:'Sai lầm cốt lõi của Ramsay: nhầm lẫn khối lượng lao động QUÁ KHỨ kết tinh trong tư bản với khối lượng lao động SỐNG mà tư bản, nhờ mua sức lao động, có quyền chi phối và khai thác.'},
+    {t:'"Tư bản là nguồn đẻ ra giá trị không phụ thuộc lao động" (Ramsay)', d:'Luận điểm sai lầm bị Mác phê phán — thực chất hiện tượng Ramsay quan sát (tư bản lưu động "sinh sôi" nhiều hơn giá trị gốc) chính là biểu hiện của giá trị thặng dư, không phải một sức mạnh độc lập của bản thân tư bản.'},
+  ],
+  quotes:[
+    {q:'"Tư bản là nguồn đẻ ra giá trị không phụ thuộc vào lao động." (Ramsay)', s:'~tr.78'},
+  ],
+  sig:'Phê phán Ramsay mở đầu toàn bộ mục D) — thiết lập khuôn mẫu phương pháp sẽ lặp lại xuyên suốt: trích dẫn trực tiếp nhà kinh tế học, rồi chỉ ra chính xác điểm nhầm lẫn khái niệm khiến họ "thấy" tư bản như nguồn giá trị độc lập thay vì nhận ra vai trò của lao động sống bị bóc lột.'
+},
+{ id:'s2', title:'2. Uây-cơ-phin và "thực dân hóa có hệ thống"', page:'~100–104', flagship:true,
+  teaser:'Wakefield tiết lộ bí mật thuộc địa: khi đất đai còn rẻ và dồi dào, không ai chịu làm thuê — vì vậy cần định giá đất đủ CAO để buộc người di dân phải lao động làm thuê một thời gian trước khi đủ tiền mua đất.',
+  body:`
+  <h4>"Nguyên lý về sự ổn định" chỉ lộ diện ở thuộc địa</h4>
+  <p>Mác trích dẫn dài từ Edward Gibbon Wakefield (<i>A View of the Art of Colonization</i>, London, 1849): ở các nước cổ xưa, "nguyên lý ổn định" (duy trì liên tục quá trình lao động dài hạn) không được chú ý vì công nhân làm thuê luôn dồi dào sẵn có — nhưng ở thuộc địa, nhà tư bản "sợ" tình trạng gián đoạn lao động đến mức tránh mọi hoạt động đòi hỏi nhiều thời gian hoàn thành, vì <b>thiếu công nhân làm thuê là vấn đề gây kêu ca chung ở các thuộc địa.</b></p>
+  <h4>Cơ chế then chốt: định giá đất "đủ cao" để tạo ra công nhân làm thuê</h4>
+  <p>Đây là đoạn tiết lộ nổi tiếng nhất: Wakefield chỉ ra tương quan cung-cầu quyết định giá đất chưa canh tác — nhưng mấu chốt là giá đất phải <b>"đủ đáp ứng mục đích"</b> biến người lao động thành người không có sở hữu ruộng đất. Nếu giá đất quá thấp, người di dân sẽ nhanh chóng tự làm chủ đất đai thay vì đi làm thuê — phá vỡ nguồn cung lao động làm thuê cho các nhà tư bản thuộc địa. Do đó cần một mức giá "ở giữa": đủ cao để buộc công nhân phải <b>"lao động làm thuê trong một thời gian dài trước khi họ có thể trở thành những người sở hữu ruộng đất."</b></p>
+  <h4>Kết nối trực tiếp với "tích lũy ban đầu"</h4>
+  <p>Mác đóng khung đoạn trích: tài liệu Wakefield này minh họa trực tiếp cho luận điểm đã trình bày ở mục B) trước đó — về việc người lao động TẤT YẾU phải bị tách khỏi quyền sở hữu điều kiện lao động. Điều đặc biệt thú vị: ở thuộc địa, quá trình tách biệt này không diễn ra "tự nhiên" qua hàng thế kỷ lịch sử như ở châu Âu, mà được các nhà tư bản-thực dân THIẾT KẾ CÓ CHỦ ĐÍCH thông qua chính sách giá đất — phơi bày trần trụi cơ chế mà ở "chính quốc" đã bị lịch sử lâu đời che phủ.</p>
+  `,
+  concepts:[
+    {t:'"Nguyên lý ổn định" trong lao động thuộc địa', d:'Wakefield: sự liên tục/ổn định của quá trình lao động (không bị gián đoạn) là điều kiện sống còn cho tư bản đầu tư dài hạn — điều kiện này dễ bị phá vỡ ở thuộc địa do khan hiếm công nhân làm thuê.'},
+    {t:'"Thực dân hóa có hệ thống" — định giá đất để tạo lao động làm thuê', d:'Cơ chế Wakefield đề xuất: định giá đất thuộc địa đủ cao để ngăn người di dân nhanh chóng trở thành chủ đất — buộc họ phải làm thuê một thời gian, qua đó nhân tạo hóa quá trình tách lao động khỏi sở hữu ruộng đất.'},
+  ],
+  quotes:[
+    {q:'Giá đất phải "đủ đáp ứng mục đích" biến người lao động thành "người không có sở hữu ruộng đất."', s:'~tr.101'},
+  ],
+  sig:'Tư liệu Wakefield về thuộc địa là minh chứng thực nghiệm quý giá cho lý luận "tích lũy ban đầu" của Mác — cho thấy quá trình tách biệt lao động khỏi sở hữu, vốn diễn ra âm thầm qua nhiều thế kỷ ở châu Âu, có thể được quan sát trực tiếp, gần như trong phòng thí nghiệm, tại các thuộc địa mới hình thành.'
+},
+{ id:'s3', title:'3. Man-tút, Ca-rây và ảo tưởng về "giá trị lao động"', page:'~104–139',
+  teaser:'Malthus đồng nhất SỐ LƯỢNG lao động với GIÁ TRỊ của lao động — nhầm lẫn cho phép ông che giấu nguồn gốc lợi nhuận. Carey (nhà kinh tế học Mỹ) đi xa hơn, tuyên bố giá trị tư bản luôn GIẢM theo thời gian — Mác vạch trần cả hai chỉ là những biến thể của cùng một sai lầm căn bản.',
+  body:`
+  <h4>Malthus: đồng nhất số lượng lao động với "giá trị của lao động"</h4>
+  <p>Mác phân tích cách Malthus xử lý vấn đề: bằng cách đồng nhất SỐ LƯỢNG lao động (số giờ, số công nhân) với GIÁ TRỊ CỦA LAO ĐỘNG (tiền công phải trả), Malthus tạo ra một sự mập mờ khiến nguồn gốc lợi nhuận biến mất khỏi tầm nhìn phân tích — vì nếu "giá trị lao động" luôn bằng đúng "số lượng lao động" bỏ ra, sẽ không còn khoảng trống cho giá trị thặng dư xuất hiện một cách có thể giải thích được bằng logic nội tại.</p>
+  <h4>Ca-rây: giá trị tư bản luôn giảm theo thời gian</h4>
+  <p>Nhà kinh tế học Mỹ Henry Carey đưa ra luận điểm apologetic đặc trưng: giá trị của tư bản (máy móc, công cụ) có xu hướng TỰ NHIÊN giảm dần theo thời gian do tiến bộ kỹ thuật làm những tư bản cũ trở nên rẻ hơn để tái tạo — từ đó Carey kết luận lợi nhuận của nhà tư bản chỉ là "phần thưởng" hợp lý cho việc chấp nhận rủi ro mất giá này, chứ không phải bóc lột lao động. Mác phản bác: lập luận này nhầm lẫn giữa mất giá TƯƠNG ĐỐI của tư bản CŨ (do công nghệ mới) — hiện tượng có thật nhưng thứ yếu — với nguồn gốc THỰC SỰ của lợi nhuận (lao động thặng dư), hai vấn đề hoàn toàn khác bình diện.</p>
+  <h4>Điểm chung: né tránh câu hỏi về nguồn gốc</h4>
+  <p>Mác chỉ ra mẫu số chung giữa các nhà kinh tế học được khảo sát trong mục này: tất cả đều tìm cách giải thích lợi nhuận bằng những yếu tố BÊN NGOÀI quan hệ lao động-tư bản trực tiếp (tính chất tự nhiên của kim loại quý, hao mòn kỹ thuật, chi phí lưu thông...) — thay vì đối diện trực tiếp với câu hỏi: điều gì trong chính quá trình sản xuất tạo ra giá trị vượt quá giá trị sức lao động đã trả.</p>
+  `,
+  concepts:[
+    {t:'Đồng nhất số lượng lao động với giá trị lao động (Malthus)', d:'Thủ thuật che giấu nguồn gốc lợi nhuận: nếu "giá trị lao động" = "số lượng lao động" bỏ ra một cách tự động, không còn khoảng trống lý luận cho giá trị thặng dư.'},
+    {t:'"Giá trị tư bản luôn giảm" (Carey)', d:'Luận điểm apologetic của kinh tế học Mỹ: lợi nhuận là "phần thưởng" cho rủi ro mất giá tư bản theo thời gian — Mác phản bác đây là nhầm lẫn giữa mất giá tương đối do công nghệ mới và nguồn gốc thực của lợi nhuận.'},
+  ],
+  quotes:[],
+  sig:'Loạt phê phán Malthus/Carey minh họa phương pháp phê phán hệ thống của Mác: dù mỗi nhà kinh tế học đưa ra một cách giải thích lợi nhuận khác nhau về hình thức, tất cả đều chia sẻ cùng một chiến lược né tránh — quy nguồn gốc giá trị thặng dư về những yếu tố kỹ thuật/tự nhiên thay vì quan hệ bóc lột lao động.'
+},
+{ id:'s4', title:'4. Bây-li: "tư bản không hoạt động"', page:'~139–147',
+  teaser:'Samuel Bailey đưa ra khái niệm "tư bản nằm im không hoạt động" khi phân tích tín dụng — Mác dùng chính ví dụ này để chỉ ra: dù tư bản có "nằm im" hay không, giá trị của nó vẫn chỉ tăng lên qua trao đổi với lao động sống, không bao giờ tự nó sinh sôi.',
+  body:`
+  <h4>Bối cảnh: phân tích quan hệ tín dụng giữa các nhà tư bản</h4>
+  <p>Mác nối tiếp phân tích trường hợp tín dụng đã mở đầu mục D) (nhà tư bản B cho nhà tư bản A vay để mua nguyên liệu/lao động): khi tư bản B "chờ" được hoàn trả bằng sản phẩm của A, có một khoảng thời gian tư bản B ở trạng thái Bailey gọi là <b>"tư bản không hoạt động"</b> [inactive capital] — không trực tiếp tham gia sản xuất nhưng vẫn "chờ" tăng giá trị.</p>
+  <h4>Phê phán: "không hoạt động" không có nghĩa "tự tăng giá trị"</h4>
+  <p>Mác chỉ ra sai lầm tiềm ẩn trong cách diễn đạt của Bailey: dù gọi là "không hoạt động", tư bản này KHÔNG hề tự động tăng giá trị trong lúc chờ đợi — giá trị của nó chỉ thực sự tăng lên khi (và chỉ khi) nó, thông qua trung gian nhà tư bản A, được trao đổi lấy lao động sống trong quá trình sản xuất thực tế. "Sự chờ đợi" của tư bản B chỉ là hiện tượng bề mặt của quan hệ tín dụng — che giấu chứ không thay thế cơ chế cơ bản: chỉ lao động sống mới tạo giá trị mới.</p>
+  <h4>Ý nghĩa rộng hơn: phê phán mọi lý thuyết "tư bản tự sinh lời"</h4>
+  <p>Trường hợp Bailey là ví dụ cụ thể cho một khuynh hướng chung mà Mác phê phán xuyên suốt cả mục D): xu hướng của các nhà kinh tế học coi TỰ THÂN tư bản (dù ở trạng thái "hoạt động" hay "không hoạt động", dưới hình thức tiền hay hàng hóa) có khả năng tự sinh ra giá trị — trong khi thực chất mọi giá trị mới đều bắt nguồn, qua trung gian nào đó, từ việc bóc lột lao động sống.</p>
+  `,
+  concepts:[
+    {t:'"Tư bản không hoạt động" (inactive capital — Bailey)', d:'Khái niệm chỉ trạng thái tư bản tạm thời không trực tiếp tham gia sản xuất (ví dụ đang trong quan hệ tín dụng chờ hoàn trả) — Mác cảnh báo cách gọi này dễ gây ảo tưởng rằng tư bản tự nó vẫn "làm việc" để sinh lời.'},
+  ],
+  quotes:[],
+  sig:'Phê phán ngắn gọn nhưng sắc bén này củng cố nguyên lý xuyên suốt: bất kể hình thức bề ngoài của tư bản (hoạt động/không hoạt động, tiền/hàng hóa/tín dụng), nguồn duy nhất của giá trị mới luôn là lao động sống — không có ngoại lệ nào, kể cả trong quan hệ tín dụng phức tạp.'
+},
+{ id:'s5', title:'5. U-ê-đơ: tư bản như "lực lượng xã hội"', page:'~147–172', flagship:true,
+  teaser:'John Wade tuyên bố "tư bản là văn minh" — Mác phản bác bằng một trong những luận điểm sâu sắc nhất của toàn chương: sức mạnh HIỆP TÁC của lao động tập thể, dù thực chất thuộc về NGƯỜI LAO ĐỘNG, lại luôn biểu hiện ra như sức mạnh của TƯ BẢN.',
+  body:`
+  <h4>Trích dẫn Wade: "Tư bản chỉ là cái tên gọi khác của văn minh"</h4>
+  <p>Mác trích dẫn John Wade (<i>History of the Middle and Working Classes</i>, 3rd edition, London, 1835): "Lao động là nhân tố mà nhờ đó tư bản có khả năng sản xuất ra tiền công, lợi nhuận, thu nhập"; "Tư bản là lao động được tích lũy... một lực lượng xã hội"; và câu tổng kết ngây thơ: <b>"Tư bản chỉ là cái tên gọi khác của văn minh."</b></p>
+  <h4>Phản bác trung tâm: sức mạnh xã hội của LAO ĐỘNG bị gán cho tư bản</h4>
+  <p>Đây là một trong những đoạn lý luận sâu sắc nhất của toàn mục: Mác chỉ ra Wade đã LẪN LỘN mặt vật chất (kỹ thuật) của tư bản với hình thức xã hội của nó. Sự liên hiệp của công nhân, sự hợp tác, phân công lao động — những điều kiện cơ bản quyết định năng suất — <b>đều biểu hiện ra là sức sản xuất của tư bản</b>, dù thực chất chúng là sức mạnh của LAO ĐỘNG XÃ HỘI. Khoa học cũng vậy: mọi tiềm năng xã hội của sản xuất đều "biểu hiện" như sức sản xuất của tư bản — khiến bản thân tư bản trông như "chủ thể" của chúng.</p>
+  <h4>"Sự liên hiệp không phải là tồn tại của công nhân, mà là tồn tại của tư bản"</h4>
+  <p>Công thức cô đọng và ám ảnh nhất của mục: đối với TỪNG công nhân riêng lẻ, sự hiệp tác với đồng nghiệp <b>"biểu hiện ra là cái ngẫu nhiên"</b> — người công nhân coi sự liên hiệp của chính mình như một cái gì đó XA LẠ, như phương thức hoạt động của TƯ BẢN, chứ không phải như sức mạnh vốn có của chính tập thể lao động. Đây chính là cơ chế "tha hóa" áp dụng vào bình diện xã hội của lao động, chứ không chỉ bình diện cá nhân đã phân tích ở Bản thảo 1844.</p>
+  <h4>Hai hình thức sản xuất tương ứng với tư bản</h4>
+  <p>Mác kết mục bằng phân loại: phương thức sản xuất dựa trên tư bản chỉ tồn tại dưới hai hình thức — <b>công trường thủ công</b> (phân công lao động giữ vai trò thống trị, số công nhân lớn hơn nhiều so với quy mô tư bản) hoặc <b>đại công nghiệp</b> (kết hợp sức lao động qua máy móc, tư bản cố định lớn tương ứng với đông đảo công nhân hợp tác) — cả hai đều đòi hỏi một trình độ TẬP TRUNG nhất định của tư bản, một tỷ lệ nhất định giữa "cứ một nhà tư bản thì ắt có một số lượng công nhân nào đó" — khác hẳn quan hệ thợ cả-thợ bạn thời phường hội.</p>
+  `,
+  concepts:[
+    {t:'"Tư bản là văn minh" (Wade)', d:'Luận điểm apologetic ngây thơ: đồng nhất tư bản với tiến bộ xã hội nói chung — Mác phê phán đây là lẫn lộn mặt VẬT CHẤT/kỹ thuật của tư bản với HÌNH THỨC XÃ HỘI đặc thù tư bản chủ nghĩa của nó.'},
+    {t:'Sức mạnh xã hội của lao động "biểu hiện" như sức mạnh của tư bản', d:'Cơ chế tha hóa ở bình diện xã hội: hiệp tác, phân công lao động, khoa học ứng dụng — vốn là sản phẩm của LAO ĐỘNG TẬP THỂ — lại xuất hiện, dưới quan hệ sản xuất tư bản chủ nghĩa, như những thuộc tính/sức mạnh của TƯ BẢN.'},
+    {t:'"Sự liên hiệp không phải tồn tại của công nhân mà là tồn tại của tư bản"', d:'Công thức cô đọng: với từng công nhân riêng lẻ, hợp tác với đồng nghiệp có vẻ ngẫu nhiên, xa lạ — như thể thuộc về tư bản, chứ không phải sức mạnh vốn có của chính tập thể lao động.'},
+  ],
+  quotes:[
+    {q:'"Tư bản chỉ là cái tên gọi khác của văn minh." (Wade)', s:'~tr.139'},
+    {q:'Sự liên hiệp của công nhân "không phải là tồn tại của họ, mà là tồn tại của tư bản."', s:'~tr.140'},
+  ],
+  sig:'Đây là một trong những đoạn được trích dẫn nhiều nhất của mục D) trong các nghiên cứu về lý luận tha hóa và "quyền lực xã hội của lao động" ở Mác trưởng thành — mở rộng khái niệm tha hóa từ bình diện cá nhân (Bản thảo 1844) sang bình diện xã hội/hợp tác của quá trình lao động tập thể, trực tiếp chuẩn bị cho chương về "Hợp tác" trong Quyển I "Tư bản luận".'
+},
+{ id:'s6', title:'6. Học thuyết Ricardo phản ánh đối kháng giai cấp', page:'~172–178',
+  teaser:'Mác định vị Ricardo trong lịch sử tư tưởng: dù không hoàn toàn nhất quán, học thuyết giá trị-lao động của Ricardo — bằng chính tính khoa học nghiêm ngặt của nó — đã vô tình phơi bày đối kháng giai cấp cấu trúc trong xã hội tư sản, hơn hẳn những nhà kinh tế học biện hộ khác.',
+  body:`
+  <h4>Ricardo: nhà khoa học nghiêm túc giữa các nhà biện hộ</h4>
+  <p>Sau loạt phê phán Ramsay, Wakefield, Malthus, Carey, Bailey, Wade — tất cả ít nhiều đều tìm cách CHE GIẤU hoặc làm mờ nguồn gốc giai cấp của lợi nhuận — Mác dành một đoạn để định vị Ricardo khác biệt: với sự nghiêm ngặt khoa học đặc trưng, Ricardo đã kiên trì áp dụng lý luận giá trị-lao động đến cùng, không né tránh những hệ quả khó chịu của nó.</p>
+  <h4>Học thuyết Ricardo như "tấm gương" phản chiếu đối kháng giai cấp</h4>
+  <p>Chính vì tính nhất quán khoa học ấy, học thuyết Ricardo — dù bản thân ông không có ý định chính trị cấp tiến — đã KHÁCH QUAN phơi bày sự đối kháng lợi ích giữa tiền công và lợi nhuận (tăng cái này tất yếu giảm cái kia, với tổng giá trị mới tạo ra cố định trong một khoảng thời gian) rõ ràng hơn bất kỳ nhà kinh tế học "biện hộ" nào khác. Đây chính là lý do lý luận Ricardo, dù mang ý đồ bảo vệ trật tự tư sản, lại trở thành vũ khí lý luận mà những người theo chủ nghĩa xã hội Ricardo (Ricardian socialists) ở Anh những năm 1820-30 sử dụng để tấn công chính chế độ tư bản.</p>
+  <h4>Giới hạn của Ricardo: vẫn coi quan hệ tư bản là tự nhiên, vĩnh cửu</h4>
+  <p>Dù vậy, Mác không đồng nhất mình với Ricardo: điểm mù lớn nhất của Ricardo là coi các phạm trù tư sản (tư bản, lợi nhuận, tiền công) như những phạm trù TỰ NHIÊN, VĨNH CỬU — không truy vấn nguồn gốc lịch sử của chính những quan hệ ấy, khác hẳn phương pháp lịch sử-phê phán mà Mác đã thiết lập từ Lời nói đầu 1857 và áp dụng xuyên suốt mục "Những hình thức có trước sản xuất tư bản chủ nghĩa".</p>
+  `,
+  concepts:[
+    {t:'Ricardo như "tấm gương" phản chiếu đối kháng giai cấp', d:'Dù không có ý định chính trị cấp tiến, tính nhất quán khoa học của lý luận giá trị-lao động Ricardo khách quan phơi bày đối kháng tiền công-lợi nhuận rõ hơn các nhà kinh tế học biện hộ khác.'},
+    {t:'Giới hạn lịch sử của Ricardo', d:'Dù vượt trội về tính khoa học, Ricardo vẫn coi các phạm trù kinh tế tư sản là tự nhiên/vĩnh cửu — không có cách tiếp cận lịch sử-phê phán như phương pháp Mác đã thiết lập.'},
+  ],
+  quotes:[],
+  sig:'Đánh giá cân bằng về Ricardo (vừa ghi nhận đóng góp khoa học, vừa phê phán giới hạn lịch sử) là mẫu mực cho cách Mác đối xử với kinh tế học cổ điển xuyên suốt sự nghiệp — không bác bỏ toàn bộ mà "lộn ngược" nó, giữ lại hạt nhân khoa học trong khi vượt qua tính phi lịch sử của nó.'
+},
+{ id:'s7', title:'7. Xanh-mông-đi và A.Xmít: bản chất xã hội của phương thức sản xuất TBCN', page:'~178–206', flagship:true,
+  teaser:'Khép lại mục D): Sismondi nhìn thấu vấn đề chu chuyển tư bản; "công nhân tự do" tất yếu bao hàm "người bần cùng tiềm tàng"; và Adam Smith coi lao động là "sự hy sinh" — ba góc nhìn khác nhau cùng hội tụ về bản chất xã hội (chứ không chỉ kỹ thuật) của phương thức sản xuất tư bản chủ nghĩa.',
+  body:`
+  <h4>Xanh-mông-đi (Sismondi): hiểu đúng "mục đích" của tư bản</h4>
+  <p>Mác ghi nhận: khác nhiều nhà kinh tế học khác, Sismondi hiểu đúng vấn đề mục đích của quá trình tư bản chủ nghĩa — ông phân biệt rạch ròi giữa của cải vật chất (giá trị sử dụng) và giá trị trao đổi/lợi nhuận với tư cách MỤC ĐÍCH THỰC SỰ chi phối toàn bộ hệ thống. Sismondi cũng bàn về những khác biệt về ĐỘ DÀI chu chuyển tư bản giữa các ngành khác nhau, và ảnh hưởng của nó tới việc phân bổ giá trị thặng dư.</p>
+  <h4>"Khái niệm người công nhân tự do đã bao hàm người bần cùng"</h4>
+  <p>Đây là đoạn lý luận sâu sắc nhất của toàn mục D): Mác lập luận rằng ngay trong KHÁI NIỆM "công nhân tự do" (theo nghĩa tư bản chủ nghĩa: tự do bán sức lao động, không sở hữu tư liệu sản xuất) đã hàm chứa sẵn khả năng trở thành <b>"người bần cùng, người bần cùng tiềm tàng."</b> Vì về mặt điều kiện kinh tế, người công nhân chỉ là sức lao động sống — nếu nhà tư bản không cần lao động thặng dư của anh ta, anh ta không thể thực hiện được cả lao động cần thiết, không thể tự nuôi sống bản thân qua trao đổi. Từ đó Mác phê phán học thuyết dân số của Malthus: <b>tình trạng "nhân khẩu thừa" không phải một quy luật tự nhiên phổ quát</b>, mà mỗi phương thức sản xuất có quy luật riêng về nhân khẩu thừa của chính nó — điều bị coi là "thừa" ở trình độ sản xuất này có thể hoàn toàn không thừa ở trình độ khác. <b>Chỉ trong phương thức sản xuất tư bản chủ nghĩa, tình trạng bần cùng mới biểu hiện ra như KẾT QUẢ của chính sự phát triển sức sản xuất của lao động</b> — một nghịch lý cay đắng: xã hội càng giàu có, sản xuất càng hiệu quả, thì nguy cơ bị đẩy vào bần cùng đối với người lao động càng lớn.</p>
+  <h4>A. Smith: lao động là "sự hy sinh"</h4>
+  <p>Mục cuối cùng khảo sát quan điểm của Adam Smith coi lao động của công nhân như một <b>"sự hy sinh"</b> [sacrifice] — một sự từ bỏ yên tĩnh, tự do, hạnh phúc để đổi lấy tiền công. Mác phê phán quan điểm này vì nó vô tình xác nhận bản chất CƯỠNG BỨC của lao động làm thuê (đã phân tích sâu trong "Lao động bị tha hóa" ở Bản thảo 1844) — nhưng đồng thời Smith lại không rút ra kết luận cấp tiến từ chính quan sát của mình, mà coi đây là đặc điểm "tự nhiên" của mọi lao động nói chung, thay vì đặc điểm riêng của lao động BỊ THA HÓA dưới chế độ làm thuê.</p>
+  <h4>Kết luận chuyển tiếp: cách lý giải lợi nhuận và tư bản (mục 9)</h4>
+  <p>Mục D) khép lại bằng một tổng kết ngắn về các cách lý giải lợi nhuận/tư bản đã khảo sát — chuẩn bị trực tiếp cho mục E) tiếp theo: <b>Tuần hoàn và chu chuyển của tư bản (phần kết) — Tư bản cố định và tư bản lưu động</b>, nơi Mác trở lại phân tích có hệ thống (không còn ở dạng phê phán các nhà kinh tế học cụ thể) về cấu trúc chu chuyển của tư bản.</p>
+  `,
+  concepts:[
+    {t:'"Công nhân tự do" bao hàm "người bần cùng tiềm tàng"', d:'Luận điểm trung tâm: ngay trong khái niệm công nhân làm thuê "tự do" đã hàm chứa khả năng bần cùng hóa — vì sự tồn tại của anh ta phụ thuộc hoàn toàn vào việc nhà tư bản có cần lao động thặng dư của anh ta hay không.'},
+    {t:'Nhân khẩu thừa không phải quy luật tự nhiên phổ quát', d:'Phê phán Malthus: mỗi phương thức sản xuất có quy luật riêng về "dân số thừa" — cái gì bị coi là thừa ở trình độ sản xuất này có thể không thừa ở trình độ khác; dưới CNTB, bần cùng là kết quả của chính sự phát triển sức sản xuất.'},
+    {t:'Lao động là "sự hy sinh" (A. Smith)', d:'Smith coi lao động như sự từ bỏ tự do/an nhàn để đổi lấy tiền công — Mác: điều này vô tình xác nhận tính cưỡng bức của lao động làm thuê, nhưng Smith lại coi đó là bản chất TỰ NHIÊN của mọi lao động, không phải đặc thù của lao động bị tha hóa.'},
+  ],
+  quotes:[
+    {q:'Trong khái niệm công nhân tự do "đã bao hàm việc anh ta là người bần cùng, người bần cùng tiềm tàng."', s:'~tr.176'},
+    {q:'Chỉ dưới CNTB, "tình trạng bần cùng mới biểu hiện ra là kết quả của chính lao động."', s:'~tr.178'},
+  ],
+  sig:'Đoạn kết mục D) khép lại bằng một trong những nghịch lý sâu sắc nhất của toàn bộ lý luận Mác về bần cùng hóa: không phải sự lạc hậu hay thiếu phát triển tạo ra bần cùng dưới CNTB, mà chính sự PHÁT TRIỂN của sức sản xuất — nghịch lý này sẽ trở thành trục lý luận cho khái niệm "quy luật chung của tích lũy tư bản chủ nghĩa" ở Quyển I "Tư bản luận".'
+},
+];
+
+const GLOSSARY = [
+  {t:'Lao động đã hao phí vs. lao động tư bản có thể sử dụng', d:'Sai lầm Ramsay: nhầm lẫn lao động QUÁ KHỨ kết tinh trong tư bản với lao động SỐNG mà tư bản có quyền chi phối nhờ mua sức lao động.'},
+  {t:'"Tư bản là nguồn đẻ ra giá trị không phụ thuộc lao động" (Ramsay)', d:'Luận điểm sai lầm — hiện tượng Ramsay quan sát thực chất là biểu hiện của giá trị thặng dư, không phải sức mạnh độc lập của tư bản.'},
+  {t:'"Nguyên lý ổn định" trong lao động thuộc địa (Wakefield)', d:'Sự liên tục của lao động là điều kiện sống còn cho đầu tư dài hạn — dễ vỡ ở thuộc địa do khan hiếm công nhân làm thuê.'},
+  {t:'"Thực dân hóa có hệ thống"', d:'Cơ chế Wakefield: định giá đất thuộc địa đủ cao để buộc người di dân làm thuê một thời gian trước khi đủ tiền mua đất — nhân tạo hóa quá trình tách lao động khỏi sở hữu.'},
+  {t:'Đồng nhất số lượng lao động với giá trị lao động (Malthus)', d:'Thủ thuật che giấu nguồn gốc lợi nhuận: nếu "giá trị lao động" tự động bằng "số lượng lao động", không còn chỗ cho giá trị thặng dư.'},
+  {t:'"Giá trị tư bản luôn giảm" (Carey)', d:'Luận điểm apologetic: lợi nhuận là "phần thưởng" cho rủi ro mất giá tư bản — nhầm lẫn mất giá tương đối do công nghệ với nguồn gốc thực của lợi nhuận.'},
+  {t:'"Tư bản không hoạt động" (Bailey)', d:'Khái niệm chỉ tư bản tạm không tham gia sản xuất (trong quan hệ tín dụng) — dễ gây ảo tưởng nó tự sinh lời dù không tiếp xúc lao động sống.'},
+  {t:'"Tư bản là văn minh" (Wade)', d:'Luận điểm apologetic ngây thơ đồng nhất tư bản với tiến bộ xã hội — lẫn lộn mặt vật chất/kỹ thuật với hình thức xã hội đặc thù TBCN.'},
+  {t:'Sức mạnh xã hội của lao động "biểu hiện" như sức mạnh tư bản', d:'Cơ chế tha hóa xã hội: hiệp tác, phân công, khoa học — sản phẩm của lao động tập thể — xuất hiện như thuộc tính của tư bản.'},
+  {t:'"Liên hiệp không phải tồn tại của công nhân mà là tồn tại của tư bản"', d:'Với từng công nhân, hợp tác với đồng nghiệp có vẻ ngẫu nhiên, xa lạ — như thuộc về tư bản, không phải sức mạnh của chính tập thể lao động.'},
+  {t:'Ricardo như "tấm gương" phản chiếu đối kháng giai cấp', d:'Tính nhất quán khoa học của Ricardo khách quan phơi bày đối kháng tiền công-lợi nhuận rõ hơn các nhà kinh tế học biện hộ khác.'},
+  {t:'Giới hạn lịch sử của Ricardo', d:'Dù khoa học, Ricardo vẫn coi phạm trù kinh tế tư sản là tự nhiên/vĩnh cửu — thiếu cách tiếp cận lịch sử-phê phán của Mác.'},
+  {t:'"Công nhân tự do" bao hàm "người bần cùng tiềm tàng"', d:'Khái niệm công nhân làm thuê tự do đã hàm chứa khả năng bần cùng hóa — sự tồn tại phụ thuộc vào nhu cầu lao động thặng dư của nhà tư bản.'},
+  {t:'Nhân khẩu thừa không phải quy luật tự nhiên phổ quát', d:'Phê phán Malthus: mỗi phương thức sản xuất có quy luật riêng về "dân số thừa" — dưới CNTB, bần cùng là kết quả của chính phát triển sức sản xuất.'},
+  {t:'Lao động là "sự hy sinh" (A. Smith)', d:'Smith coi lao động là từ bỏ tự do để đổi tiền công — vô tình xác nhận tính cưỡng bức nhưng coi đó là bản chất tự nhiên, không phải đặc thù bị tha hóa.'},
+  {t:'Sismondi: mục đích thực của hệ thống TBCN', d:'Sismondi phân biệt rạch ròi của cải vật chất (giá trị sử dụng) với giá trị trao đổi/lợi nhuận — mục đích thực sự chi phối toàn hệ thống tư bản.'},
+];
+
+let currentId = SECTIONS[0].id;
+let readSet = new Set();
+
+function buildFlow(){
+  const row = document.getElementById('flowRow');
+  row.innerHTML = '';
+  SECTIONS.forEach((s,i)=>{
+    const pill = document.createElement('span');
+    pill.className = 'flow-pill' + (s.id===currentId?' active':'');
+    pill.textContent = s.title.replace(/^\d+\.\s*/,'');
+    pill.onclick = ()=>goTo(s.id);
+    row.appendChild(pill);
+    if(i < SECTIONS.length-1){
+      const arrow = document.createElement('span');
+      arrow.className = 'flow-arrow';
+      arrow.textContent = '→';
+      row.appendChild(arrow);
+    }
+  });
+}
+
+function buildSidebar(){
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = '';
+  const grpDiv = document.createElement('div');
+  grpDiv.className = 'grp';
+  grpDiv.innerHTML = `<div class="grp-title">D) Học thuyết tư sản về GTTD & lợi nhuận<span class="grp-pages"> tr.78–206</span></div>`;
+  SECTIONS.forEach(s=>{
+    const btn = document.createElement('button');
+    btn.className = 'navitem' + (s.id===currentId?' active':'') + (readSet.has(s.id)?' read':'');
+    btn.innerHTML = `${s.title}<span class="np">tr.${s.page}</span>`;
+    btn.onclick = ()=>goTo(s.id);
+    grpDiv.appendChild(btn);
+  });
+  sb.appendChild(grpDiv);
+}
+
+function renderPanel(){
+  const s = SECTIONS.find(x=>x.id===currentId);
+  const idx = SECTIONS.findIndex(x=>x.id===currentId);
+  readSet.add(currentId);
+  document.getElementById('progressLabel').textContent = readSet.size + '/' + SECTIONS.length + ' mục đã xem';
+
+  let conceptsHtml = '';
+  if(s.concepts && s.concepts.length){
+    conceptsHtml = `<div class="box box-concepts"><div class="box-title">Khái niệm cốt lõi</div>` +
+      s.concepts.map(c=>`<div class="concept"><span class="cterm">${c.t}</span> — <span class="cdef">${c.d}</span></div>`).join('') +
+      `</div>`;
+  }
+  let quotesHtml = '';
+  if(s.quotes && s.quotes.length){
+    quotesHtml = `<div class="box box-quotes"><div class="box-title">Trích dẫn tiêu biểu</div>` +
+      s.quotes.map(q=>`<div class="quote">${q.q}<span class="qsrc">${q.s}</span></div>`).join('') +
+      `</div>`;
+  }
+  let sigHtml = s.sig ? `<div class="box box-sig"><div class="box-title">Ý nghĩa lý luận</div><p>${s.sig}</p></div>` : '';
+
+  document.getElementById('panel').innerHTML = `
+    <div class="p-head">
+      <div class="p-kicker">${s.flagship?'★ Mục trọng tâm · ':''}Tr. ${s.page}</div>
+      <h2>${s.title}</h2>
+      <p class="p-teaser">${s.teaser}</p>
+    </div>
+    <div class="p-body">
+      ${s.body}
+      ${conceptsHtml}
+      ${quotesHtml}
+      ${sigHtml}
+    </div>
+    <div class="navbtns">
+      <button class="navbtn" id="prevBtn" ${idx===0?'disabled':''}>← ${idx>0?SECTIONS[idx-1].title:''}</button>
+      <button class="navbtn" id="nextBtn" ${idx===SECTIONS.length-1?'disabled':''}>${idx<SECTIONS.length-1?SECTIONS[idx+1].title:''} →</button>
+    </div>
+  `;
+  if(idx>0) document.getElementById('prevBtn').onclick = ()=>goTo(SECTIONS[idx-1].id);
+  if(idx<SECTIONS.length-1) document.getElementById('nextBtn').onclick = ()=>goTo(SECTIONS[idx+1].id);
+}
+
+function goTo(id){
+  currentId = id;
+  buildFlow();
+  buildSidebar();
+  renderPanel();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function buildGlossary(){
+  const grid = document.getElementById('cardGrid');
+  grid.innerHTML = '';
+  GLOSSARY.forEach((g)=>{
+    const card = document.createElement('div');
+    card.className = 'flashcard';
+    card.innerHTML = `<div class="fc-inner">
+      <div class="fc-face fc-front">${g.t}</div>
+      <div class="fc-face fc-back">${g.d}</div>
+    </div>`;
+    card.onclick = ()=>card.classList.toggle('flipped');
+    grid.appendChild(card);
+  });
+}
+
+function openGlossary(){ document.getElementById('modalBg').classList.add('open'); }
+function closeGlossary(){ document.getElementById('modalBg').classList.remove('open'); }
+document.getElementById('modalBg').addEventListener('click', (e)=>{
+  if(e.target.id==='modalBg') closeGlossary();
+});
+
+buildFlow();
+buildSidebar();
+renderPanel();
+buildGlossary();
+</script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tập 46 — Khung Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #EDE6D2;
+    --paper-2: #E4DAC0;
+    --paper-3: #F5F0E3;
+    --ink: #211D16;
+    --ink-soft: #5B5344;
+    --ink-faint: #8A8168;
+    --red: #8C2F26;
+    --navy: #223652;
+    --gold: #8A6A24;
+    --muted: #6B6455;
+    --line: #C9BEA0;
+    --line-soft: #DCD3B9;
+    --shadow: 0 2px 10px rgba(33,29,22,0.08);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 24px 80px;}
+
+  header{border-bottom:2px solid var(--ink);padding-bottom:18px;margin-bottom:6px;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:8px;}
+  h1{font-family:'Noto Serif',serif;font-weight:700;font-size:32px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em;}
+  h1 em{font-style:italic;color:var(--red);}
+  .subtitle{font-size:14px;color:var(--ink-soft);margin:0;max-width:680px;line-height:1.5;}
+  .stats{display:flex;gap:0;margin-top:18px;border-top:1px solid var(--line);flex-wrap:wrap;}
+  .stat{flex:1;min-width:110px;padding:12px 16px 4px 0;border-right:1px solid var(--line);}
+  .stat:last-child{border-right:none;}
+  .stat .n{font-family:'Noto Serif',serif;font-weight:700;font-size:20px;color:var(--ink);display:block;}
+  .stat .l{font-size:10.5px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.05em;}
+
+  .notice{margin:22px 0 26px;background:var(--paper-3);border:1px solid var(--line);border-left:3px solid var(--red);padding:12px 16px;font-size:13.5px;color:var(--ink-soft);line-height:1.55;}
+  .notice b{color:var(--ink);}
+
+  .booksplit{display:flex;gap:10px;margin:22px 0 26px;flex-wrap:wrap;}
+  .book{flex:1;min-width:260px;border:1px solid var(--line);background:var(--paper-3);padding:14px 16px;cursor:pointer;border-top:4px solid transparent;}
+  .book:hover{box-shadow:var(--shadow);}
+  .book.b1{border-top-color:var(--red);}
+  .book.b2{border-top-color:var(--navy);}
+  .book-tag{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-faint);}
+  .book-title{font-family:'Noto Serif',serif;font-weight:700;font-size:15px;margin:4px 0 6px;}
+  .book-desc{font-size:12px;color:var(--ink-soft);line-height:1.5;}
+
+  .layout{display:grid;grid-template-columns:230px 1fr;gap:24px;margin-top:8px;}
+  .tabs{display:flex;flex-direction:column;gap:6px;position:sticky;top:20px;align-self:start;}
+  .tab-btn{text-align:left;background:var(--paper-3);border:1px solid var(--line);border-left:4px solid transparent;padding:11px 12px;cursor:pointer;font-family:'Inter',sans-serif;}
+  .tab-btn .tt{font-family:'Noto Serif',serif;font-weight:700;font-size:13.5px;color:var(--ink);display:block;line-height:1.3;}
+  .tab-btn .ts{font-size:10.5px;color:var(--ink-faint);display:block;margin-top:2px;}
+  .tab-btn .tp{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);display:block;margin-top:4px;}
+  .tab-btn.active{background:var(--paper-3);box-shadow:var(--shadow);}
+  .tab-btn[data-book="1"].active{border-left-color:var(--red);}
+  .tab-btn[data-book="2"].active{border-left-color:var(--navy);}
+
+  .search{margin-top:10px;width:100%;padding:9px 10px;border:1px solid var(--line);background:var(--paper-3);font-family:'Inter',sans-serif;font-size:12.5px;color:var(--ink);}
+  .search::placeholder{color:var(--ink-faint);}
+
+  .panel{background:var(--paper-3);border:1px solid var(--line);min-height:400px;}
+  .panel-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .panel-head h2{font-family:'Noto Serif',serif;font-size:18px;margin:0;}
+  .panel-head .ph-sub{font-size:11.5px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;}
+  .panel-body{padding:6px 0;}
+
+  .node{border-bottom:1px solid var(--line-soft);}
+  .node:last-child{border-bottom:none;}
+  .row{display:flex;align-items:flex-start;gap:10px;padding:10px 20px;cursor:default;}
+  .row.has-children{cursor:pointer;}
+  .row:hover{background:var(--paper-2);}
+  .caret{width:14px;flex:0 0 14px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);margin-top:3px;transition:transform .12s ease;}
+  .caret.open{transform:rotate(90deg);}
+  .row .pg{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--ink-faint);flex:0 0 74px;margin-top:3px;}
+  .row .rt{flex:1;}
+  .row .rtitle{font-size:13.5px;color:var(--ink);line-height:1.4;}
+  .row .rnote{font-size:11.5px;color:var(--ink-soft);margin-top:3px;line-height:1.45;}
+  .badge{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:.05em;padding:1px 6px;border:1px solid var(--red);color:var(--red);margin-left:8px;vertical-align:middle;}
+  .badge.count{border-color:var(--ink-faint);color:var(--ink-faint);}
+  .children{display:none;background:rgba(0,0,0,0.015);}
+  .children.open{display:block;}
+  .lvl1 .row{padding-left:20px;}
+  .lvl2 .row{padding-left:40px;}
+  .lvl3 .row{padding-left:60px;}
+  .lvl4 .row{padding-left:80px;}
+  .lvl2 .rtitle{font-size:12.8px;}
+  .lvl3 .rtitle, .lvl4 .rtitle{font-size:12.2px;color:var(--ink-soft);}
+
+  footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;line-height:1.6;}
+
+  @media (max-width:760px){
+    .layout{grid-template-columns:1fr;}
+    .tabs{flex-direction:row;flex-wrap:wrap;position:static;}
+    .tab-btn{flex:1 1 45%;}
+    h1{font-size:24px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">C. Mác — Toàn tập C.Mác và Ph.Ăng-ghen · Tập 46 · NXB Chính trị Quốc gia – Sự thật</div>
+    <h1>Bản đồ tri thức <em>Tập 46</em></h1>
+    <p class="subtitle">"Các bản thảo kinh tế những năm 1857–1859" (dị bản thứ nhất của bộ "Tư bản") — thường được biết đến trong giới nghiên cứu quốc tế dưới tên <b>Grundrisse</b>. Khung điều hướng đầy đủ, dựng từ mục lục gốc của cả hai phần (P1 có outline PDF gốc; P2 xác minh qua OCR toàn văn mục lục).</p>
+    <div class="stats">
+      <div class="stat"><span class="n">1.875</span><span class="l">Trang (765+1.110)</span></div>
+      <div class="stat"><span class="n">2</span><span class="l">Phần (P1 / P2)</span></div>
+      <div class="stat"><span class="n">7</span><span class="l">Tập bút ký gốc</span></div>
+      <div class="stat"><span class="n">1857–59</span><span class="l">Thời gian viết</span></div>
+      <div class="stat"><span class="n">1</span><span class="l">Chương trọng tâm: Tư bản</span></div>
+    </div>
+  </header>
+
+  <div class="notice">
+    <b>Đây là bản xem trước cấu trúc/khung điều hướng</b> — như đã làm với Tập 42. Mỗi mục dưới đây có tiêu đề + số trang, một số cụm mục rất nhỏ/lặp lại đã được gộp lại (ghi rõ số lượng) để cây điều hướng không quá rối; nội dung tóm tắt chi tiết từng mục sẽ được viết ở bước tiếp theo, sau khi bạn xác nhận phạm vi.
+  </div>
+
+  <div class="booksplit">
+    <div class="book b1" data-book="1">
+      <div class="book-tag">TẬP_46_P1.pdf · 765 trang</div>
+      <div class="book-title">Phần thứ nhất</div>
+      <div class="book-desc">Ba-xti-a và Kê-ri · Lời nói đầu (Nhập đề) 1857 · Chương về Tiền tệ · Chương về Tư bản (Phần thứ nhất: Sản xuất; Phần thứ hai: Lưu thông — bắt đầu, gồm cả "Những hình thức có trước nền sản xuất TBCN")</div>
+    </div>
+    <div class="book b2" data-book="2">
+      <div class="book-tag">TẬP_46_P2.pdf · 1.110 trang</div>
+      <div class="book-title">Phần thứ hai</div>
+      <div class="book-desc">Chương về Tư bản (Phần thứ hai: Lưu thông — kết thúc; Phần thứ ba: Tư bản sinh lợi tức/lợi nhuận) · Trích thảo "Góp phần phê phán khoa kinh tế chính trị" (Chương II Tiền — cuối; Chương III Tư bản — đầu) · Bản tóm lược + Sơ thảo đề cương</div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="tabs" id="tabs"></div>
+    <div class="panel">
+      <div class="panel-head">
+        <h2 id="panelTitle">—</h2>
+        <span class="ph-sub" id="panelSub">—</span>
+      </div>
+      <input class="search" id="search" placeholder="Lọc theo tên mục...">
+      <div class="panel-body" id="panelBody"></div>
+    </div>
+  </div>
+
+  <footer>Nguồn: C.Mác và Ph.Ăngghen Toàn tập, Tập 46, Phần I & II — bản dịch từ tiếng Nga (Sочинения, tập 46-I/II), NXB Chính trị Quốc gia – Sự thật · Cấu trúc P1 lấy từ outline PDF gốc (Word) · Cấu trúc P2 xác minh qua OCR toàn văn mục lục (tr.1101–1110 của file).</footer>
+</div>
+
+<script>
+const DATA = {
+  1: {
+    label: 'PHẦN I', sub: 'TẬP_46_P1.pdf', pages: '1–765',
+    works: [
+      {title:'Ba-xti-a và Kê-ri', page:'1', note:'Bản thảo dở dang mở đầu tập — phê phán hai nhà kinh tế học "hài hòa luận" đối lập với Ri-các-đô.'},
+      {title:'[Chương XIV: Nói về tiền công]', page:'4', note:'Đoạn ghi chép ngắn, tách biệt, về tiền công — tiền đề cho Lời nói đầu.'},
+      {title:'LỜI NÓI ĐẦU (Nhập đề 1857)', page:'9', flagship:true,
+       note:'Văn bản phương pháp luận nổi tiếng nhất của Mác về kinh tế chính trị học.',
+       children:[
+         {title:'I. Sản xuất, tiêu dùng, phân phối, trao đổi (lưu thông)', page:'10',
+          children:[
+            {title:'1. Sản xuất', page:'10'},
+            {title:'2. Mối quan hệ chung giữa sản xuất với phân phối, trao đổi, tiêu dùng', page:'~14', note:'gồm 3 tiểu mục: (a) Tiêu dùng và sản xuất; (b) Phân phối và sản xuất; (c) Trao đổi và lưu thông'},
+            {title:'3. Phương pháp của khoa kinh tế chính trị', page:'~25', note:'đoạn nổi tiếng về "cái trừu tượng" và "cái cụ thể", phương pháp đi từ trừu tượng lên cụ thể'},
+            {title:'4. Sản xuất, tư liệu sản xuất và quan hệ sản xuất; quan hệ sản xuất và quan hệ giao dịch; hình thức nhà nước và ý thức trong quan hệ với sản xuất; quan hệ pháp lý, gia đình', page:'~30'},
+          ]},
+       ]},
+      {title:'[II.] CHƯƠNG NÓI VỀ TIỀN TỆ', page:'~35',
+       children:[
+         {title:'[A) Phê phán "tiền lao động" của Pru-đông; tiền tệ là kết quả tất yếu của phát triển hình thức hàng hóa]', page:'~35',
+          note:'6 mục con: phê phán Đa-ri-mông và phái Pru-đông, lý luận giá trị sai lầm, đặc trưng xã hội tư sản, vật hóa quan hệ xã hội, sự phát triển hình thái tiền, kim loại quý.'},
+         {title:'[B) Lưu thông hàng hóa - tiền tệ]', page:'~85',
+          note:'3 chức năng cơ bản của tiền (thước đo giá trị / phương tiện lưu thông / đại biểu của cải) và mâu thuẫn giữa chúng — kết ở bước chuyển sang "tiền với tư cách là tư bản".'},
+       ]},
+      {title:'[III.] CHƯƠNG NÓI VỀ TƯ BẢN', page:'105', flagship:true,
+       note:'Chương trung tâm và dài nhất — chiếm phần lớn cả Tập 46 P1 lẫn P2.',
+       children:[
+         {title:'Phần thứ nhất — QUÁ TRÌNH SẢN XUẤT CỦA TƯ BẢN', page:'105',
+          children:[
+            {title:'A) Sự chuyển hóa của tiền thành tư bản', page:'105', note:'lưu thông giản đơn, tư bản như quan hệ thống trị, trao đổi giữa tư bản và sức lao động (tr.125)'},
+            {title:'B) Quá trình lao động và quá trình tăng giá trị', page:'~140', note:'lao động thặng dư và giá trị thặng dư; tư bản bất biến/khả biến; tỷ suất lợi nhuận; hai xu hướng của tư bản'},
+          ]},
+         {title:'Phần thứ hai — QUÁ TRÌNH LƯU THÔNG CỦA TƯ BẢN [bắt đầu ở P1]', page:'~185',
+          children:[
+            {title:'A) Tái sản xuất và tích lũy tư bản trong lưu thông', page:'~185', note:'sản xuất thừa, tích lũy tư bản chủ nghĩa, tích lũy ban đầu'},
+            {title:'B) NHỮNG HÌNH THỨC CÓ TRƯỚC NỀN SẢN XUẤT TƯ BẢN CHỦ NGHĨA', page:'206', flagship:true,
+             note:'Đoạn kinh điển về các hình thái sở hữu công xã (châu Á, cổ đại, Giéc-manh) — thường được trích riêng trong nghiên cứu về chủ nghĩa Mác và xã hội tiền tư bản.',
+             children:[
+               {title:'1) Tiền đề tự nhiên/kinh tế của việc chiếm hữu cá nhân — các hình thức công xã', page:'206', note:'gồm 7 tiểu mục a-g: sở hữu ban đầu, hình thức châu Á, hình thức cổ đại, hình thức Giéc-manh, tính hạn chế của công xã, phê phán Pru-đông, nguyên nhân tan rã công xã'},
+               {title:'2) Quá trình lịch sử nảy sinh quan hệ sản xuất tư bản chủ nghĩa', page:'~240'},
+             ]},
+          ]},
+       ]},
+      {title:'Chú thích + Các bản chỉ dẫn (của riêng Phần I)', page:'cuối P1', note:'chú thích biên tập + bản chỉ dẫn tên người/sách báo trích dẫn.'},
+    ]
+  },
+  2: {
+    label: 'PHẦN II', sub: 'TẬP_46_P2.pdf', pages: '1–1.110',
+    works: [
+      {title:'[Phần thứ hai của bản thảo] — CHƯƠNG VỀ TƯ BẢN [phần cuối]', page:'9', note:'Tiếp trực tiếp từ cuối Phần I.',
+       children:[
+         {title:'Phần thứ hai — QUÁ TRÌNH LƯU THÔNG CỦA TƯ BẢN [phần cuối]', page:'11',
+          children:[
+            {title:'c) Tuần hoàn và chu chuyển của tư bản', page:'11', note:'6 mục: lưu thông của tư bản/tiền, sản phẩm→tiền trong chu chuyển, chi phí lưu thông, ảnh hưởng lưu thông đến xác định giá trị'},
+            {title:'d) Các học thuyết tư sản về giá trị thặng dư và lợi nhuận', page:'77', flagship:true,
+             note:'Phê phán trực diện Ricardo, Malthus, Carey, Wakefield, Bailey, Wade, Sismondi, Say, A.Smith — tiền thân trực tiếp của "Học thuyết về giá trị thặng dư" (Tập 26).',
+             children:[
+               {title:'1–7) Ricardo & các nhà KTCT khác không hiểu nguồn gốc GTTD; Wakefield về thuộc địa; Malthus; Carey; Bailey; Wade; học thuyết Ricardo phản ánh đối kháng giai cấp', page:'77–159', note:'7 mục con gộp'},
+               {title:'8) Bản chất xã hội của PTSX TBCN theo các nhà KTCT tư sản', page:'169', note:'Sismondi, khái niệm công nhân tự do bao hàm bần cùng (phê phán Malthus), A.Smith coi lao động là "sự hy sinh"'},
+               {title:'9) Cách lý giải lợi nhuận và tư bản trong KTCT học tư sản', page:'198'},
+             ]},
+            {title:'e) Tuần hoàn và chu chuyển của tư bản (phần kết) — Tư bản cố định và tư bản lưu động', page:'205',
+             note:'15 mục con gộp: Storch, hệ thống máy móc, Ô-oen, Mill về lao động tự do như hình thức ẩn giấu của bần cùng...',
+             children:[
+               {title:'1–9) Tư bản chu chuyển/cố định; chi phí và thời gian lưu thông; Stoóc-sơ; tư bản bất biến-khả biến và cạnh tranh', page:'205–323'},
+               {title:'10–15) Hệ thống máy móc và CNTB; Ô-oen về sản xuất công nghiệp; Mill về lao động tự do như bần cùng ẩn giấu', page:'323–432'},
+             ]},
+          ]},
+         {title:'Phần thứ ba — TƯ BẢN VỚI TÍNH CÁCH LÀ NGUỒN MANG LẠI KẾT QUẢ (LỢI TỨC, LỢI NHUẬN, CHI PHÍ SẢN XUẤT)', page:'~445', flagship:true,
+          children:[
+            {title:'A) Sự chuyển hóa của giá trị thặng dư thành lợi nhuận', page:'~460', note:'tỷ suất lợi nhuận và xu hướng giảm sút; tư bản và thu nhập; máy móc và lao động thặng dư; thay đổi tương quan các bộ phận tư bản'},
+            {title:'B) Những điểm bổ sung cho các chương Tiền tệ và Tư bản', page:'507', note:'19 đoạn trích/ghi chú rời: lý luận giá trị, lịch sử công nghiệp/lao động làm thuê, tích lũy tư bản, tiền như thước đo/phương tiện lưu thông, Proudhon, Townsend, Galiani, lợi tức và lợi nhuận, thương nhân→nhà TB công nghiệp...'},
+          ]},
+       ]},
+      {title:'Sơ thảo bản chỉ dẫn (2 bản nháp của chính Mác)', page:'693 & 697', note:'Sơ thảo lần thứ nhất (Giá trị / Tư bản nói chung) và lần thứ hai — chính Mác tự phác thảo mục lục cho tác phẩm dự định.'},
+      {title:'TRÍCH THẢO "GÓP PHẦN PHÊ PHÁN KHOA KINH TẾ CHÍNH TRỊ"', page:'707', flagship:true,
+       note:'Bản thảo nháp trực tiếp cho cuốn sách xuất bản năm 1859 — phần Chương III (Tư bản) mà Mác chưa từng công bố.',
+       children:[
+         {title:'[Chương thứ hai. Tiền (phần cuối)]', page:'709', note:'tiền như phương tiện thanh toán/mua quốc tế, tiền đúc thế giới, kim loại quý, quy luật chiếm hữu trong lưu thông giản đơn'},
+         {title:'Chương thứ ba. TƯ BẢN [phần đầu]', page:'846',
+          children:[
+            {title:'A) Quá trình sản xuất của tư bản — sự chuyển hóa của tiền thành tư bản', page:'846'},
+            {title:'[Những đoạn ghi chép bổ sung]', page:'859', note:'thuộc tính thẩm mỹ của vàng, giá trị không đổi của tiền, tiền thế giới, hình thức sở hữu'},
+          ]},
+       ]},
+      {title:'BẢN TÓM LƯỢC CÁC TẬP BÚT KÝ CỦA BẢN THÂN (Mác tự tóm tắt 7 tập bút ký)', page:'863'},
+      {title:'SƠ THẢO ĐỀ CƯƠNG CHƯƠNG THỨ BA trong "Góp phần phê phán..."', page:'891',
+       children:[
+         {title:'I. Quá trình sản xuất của tư bản', page:'893'},
+         {title:'II. Quá trình lưu thông của tư bản', page:'898'},
+         {title:'III. Tư bản và lợi nhuận', page:'~900'},
+         {title:'IV. Những vấn đề khác', page:'901'},
+       ]},
+      {title:'Chú thích + 4 Bản chỉ dẫn (của riêng Phần II)', page:'938–cuối', note:'tên người (938) · sách báo trích dẫn (960) · sách dịch sang tiếng Nga · mục lục vấn đề (chỉ mục chủ đề theo vần)'},
+    ]
+  }
+};
+
+let currentBook = 1;
+
+function countLeaves(node){
+  if(!node.children) return 1;
+  return node.children.reduce((s,c)=>s+countLeaves(c),0);
+}
+function totalWorks(book){
+  return book.works.reduce((s,w)=>s+countLeaves(w),0);
+}
+
+function renderTabs(){
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = '';
+  Object.keys(DATA).forEach(key=>{
+    const b = DATA[key];
+    const btn = document.createElement('div');
+    btn.className = 'tab-btn' + (Number(key)===currentBook ? ' active':'');
+    btn.setAttribute('data-book', key);
+    btn.innerHTML = `<span class="tt">${b.label}</span><span class="ts">${b.sub}</span><span class="tp">tr.${b.pages} · ~${totalWorks(b)} mục</span>`;
+    btn.onclick = ()=>{ currentBook = Number(key); render(); };
+    tabs.appendChild(btn);
+  });
+}
+
+function rowHtml(node, level){
+  const hasKids = !!(node.children && node.children.length);
+  let html = `<div class="node lvl${level}">
+    <div class="row ${hasKids?'has-children':''}" data-toggle="${hasKids?'1':'0'}">
+      ${hasKids ? '<span class="caret">▸</span>' : '<span class="caret"></span>'}
+      <span class="pg">tr. ${node.page}</span>
+      <span class="rt">
+        <span class="rtitle">${node.title}${node.flagship?'<span class="badge">trọng tâm</span>':''}</span>
+        ${node.note ? `<div class="rnote">${node.note}</div>` : ''}
+      </span>
+    </div>`;
+  if(hasKids){
+    html += `<div class="children">`;
+    node.children.forEach(c=> html += rowHtml(c, level+1));
+    html += `</div>`;
+  }
+  html += `</div>`;
+  return html;
+}
+
+function render(){
+  renderTabs();
+  const book = DATA[currentBook];
+  document.getElementById('panelTitle').textContent = book.label;
+  document.getElementById('panelSub').textContent = book.sub + ' · tr.' + book.pages;
+  const body = document.getElementById('panelBody');
+  body.innerHTML = book.works.map(w=>rowHtml(w,1)).join('');
+  document.querySelectorAll('.row.has-children').forEach(row=>{
+    row.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      const node = row.parentElement;
+      const kids = node.querySelector(':scope > .children');
+      const caret = row.querySelector('.caret');
+      if(kids){
+        kids.classList.toggle('open');
+        caret.classList.toggle('open');
+      }
+    });
+  });
+  document.getElementById('search').value = '';
+}
+
+document.querySelectorAll('.book').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    currentBook = Number(b.getAttribute('data-book'));
+    render();
+    document.querySelector('.panel').scrollIntoView({behavior:'smooth', block:'nearest'});
+  });
+});
+
+document.getElementById('search').addEventListener('input', (e)=>{
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll('#panelBody .node').forEach(node=>{
+    const titleEl = node.querySelector(':scope > .row .rtitle');
+    if(!titleEl) return;
+    const title = titleEl.textContent.toLowerCase();
+    const match = q === '' || title.includes(q);
+    node.style.display = match ? '' : 'none';
+    if(q !== '' && match){
+      const kids = node.querySelector(':scope > .children');
+      const caret = node.querySelector(':scope > .row .caret');
+      if(kids){ kids.classList.add('open'); caret && caret.classList.add('open'); }
+    }
+  });
+});
+
+render();
+</script>
+</body>
+</html>

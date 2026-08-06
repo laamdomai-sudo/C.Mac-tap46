@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chương về Tiền tệ — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #EDE6D2; --paper-2: #E4DAC0; --paper-3: #F7F2E6;
+    --ink: #211D16; --ink-soft: #5B5344; --ink-faint: #8A8168;
+    --red: #8C2F26; --navy: #223652; --gold: #8A6A24; --gold-bg: #F1E6C6; --green: #3F5A3D;
+    --line: #C9BEA0; --line-soft: #DCD3B9;
+    --shadow: 0 3px 14px rgba(33,29,22,0.10);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1240px;margin:0 auto;padding:26px 22px 90px;}
+  header{border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:18px;}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--red);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;}
+  .titlebar{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;}
+  h1{font-family:'Noto Serif',serif;font-weight:700;font-size:32px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em;}
+  h1 em{font-style:italic;color:var(--red);}
+  .subtitle{font-size:14px;color:var(--ink-soft);margin:0;max-width:640px;line-height:1.5;}
+  .glossbtn{font-family:'IBM Plex Mono',monospace;font-size:11.5px;letter-spacing:.03em;background:var(--ink);color:var(--paper-3);border:none;padding:10px 16px;cursor:pointer;white-space:nowrap;}
+  .glossbtn:hover{background:var(--red);}
+  .progress{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink-faint);}
+  .flow{margin:20px 0 24px;}
+  .flow-label{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-faint);margin-bottom:8px;}
+  .flow-row{display:flex;flex-wrap:wrap;gap:6px;}
+  .flow-pill{font-family:'IBM Plex Mono',monospace;font-size:11px;border:1px solid var(--line);background:var(--paper-3);padding:6px 10px;cursor:pointer;color:var(--ink-soft);transition:all .12s ease;}
+  .flow-pill:hover{border-color:var(--ink);color:var(--ink);}
+  .flow-pill.active{background:var(--ink);color:var(--paper-3);border-color:var(--ink);}
+  .flow-arrow{color:var(--ink-faint);align-self:center;font-size:11px;}
+  .layout{display:grid;grid-template-columns:250px 1fr;gap:22px;align-items:start;}
+  .sidebar{position:sticky;top:16px;}
+  .grp{margin-bottom:14px;}
+  .grp-title{font-family:'Noto Serif',serif;font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink);padding:6px 0;border-bottom:1px solid var(--ink);margin-bottom:4px;}
+  .grp-pages{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);font-weight:400;text-transform:none;letter-spacing:0;}
+  .navitem{display:block;width:100%;text-align:left;background:none;border:none;padding:7px 8px;font-family:'Inter',sans-serif;font-size:12.5px;color:var(--ink-soft);cursor:pointer;border-left:3px solid transparent;line-height:1.35;}
+  .navitem:hover{background:var(--paper-2);color:var(--ink);}
+  .navitem.active{background:var(--paper-3);border-left-color:var(--red);color:var(--ink);font-weight:600;box-shadow:var(--shadow);}
+  .navitem .np{font-family:'IBM Plex Mono',monospace;font-size:9.5px;color:var(--ink-faint);display:block;margin-top:1px;}
+  .navitem.read::before{content:"✓ ";color:var(--green);font-weight:700;}
+  .panel{background:var(--paper-3);border:1px solid var(--line);box-shadow:var(--shadow);}
+  .p-head{padding:22px 30px 18px;border-bottom:2px solid var(--ink);}
+  .p-kicker{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--red);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;}
+  .p-head h2{font-family:'Noto Serif',serif;font-size:24px;margin:0 0 8px;line-height:1.2;}
+  .p-teaser{font-size:14.5px;color:var(--ink-soft);line-height:1.6;margin:0;max-width:760px;}
+  .p-body{padding:22px 30px 34px;max-width:800px;}
+  .p-body h4{font-family:'Noto Serif',serif;font-size:16px;font-weight:700;margin:26px 0 10px;padding-top:14px;border-top:1px solid var(--line-soft);color:var(--ink);}
+  .p-body h4:first-child{margin-top:0;padding-top:0;border-top:none;}
+  .p-body p{font-size:14px;line-height:1.75;color:var(--ink);margin:0 0 13px;}
+  .p-body ul, .p-body ol{margin:0 0 13px;padding-left:20px;}
+  .p-body li{font-size:14px;line-height:1.7;color:var(--ink);margin-bottom:7px;}
+  .p-body b{color:var(--ink);}
+  .box{margin:16px 0;padding:14px 18px;border:1px solid var(--line);background:var(--paper-2);}
+  .box-concepts{border-left:4px solid var(--navy);} .box-concepts .box-title{color:var(--navy);}
+  .box-quotes{border-left:4px solid var(--gold);background:var(--gold-bg);} .box-quotes .box-title{color:var(--gold);}
+  .box-sig{border-left:4px solid var(--green);} .box-sig .box-title{color:var(--green);}
+  .box-title{font-family:'IBM Plex Mono',monospace;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:9px;}
+  .concept{margin-bottom:9px;} .concept:last-child{margin-bottom:0;}
+  .concept .cterm{font-weight:700;font-size:13px;color:var(--ink);}
+  .concept .cdef{font-size:13px;color:var(--ink-soft);line-height:1.55;}
+  .quote{font-size:13.5px;font-style:italic;color:var(--ink);line-height:1.6;margin-bottom:8px;padding-left:12px;border-left:2px solid var(--gold);}
+  .quote:last-child{margin-bottom:0;}
+  .quote .qsrc{display:block;font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-faint);margin-top:3px;}
+  .p-body .box p{margin-bottom:6px;font-size:13.5px;}
+  .navbtns{display:flex;justify-content:space-between;padding:16px 30px;border-top:1px solid var(--line);}
+  .navbtn{font-family:'IBM Plex Mono',monospace;font-size:11.5px;background:none;border:1px solid var(--ink);padding:8px 14px;cursor:pointer;color:var(--ink);}
+  .navbtn:hover{background:var(--ink);color:var(--paper-3);}
+  .navbtn:disabled{opacity:.3;cursor:default;} .navbtn:disabled:hover{background:none;color:var(--ink);}
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(33,29,22,.55);z-index:50;padding:40px 20px;overflow-y:auto;}
+  .modal-bg.open{display:block;}
+  .modal{max-width:920px;margin:0 auto;background:var(--paper-3);border:1px solid var(--ink);}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 26px;border-bottom:2px solid var(--ink);}
+  .modal-head h3{font-family:'Noto Serif',serif;font-size:20px;margin:0;}
+  .modal-close{background:none;border:1px solid var(--ink);width:30px;height:30px;cursor:pointer;font-size:15px;}
+  .modal-sub{padding:10px 26px 0;font-size:12.5px;color:var(--ink-faint);}
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;padding:20px 26px 26px;}
+  .flashcard{perspective:1000px;height:130px;cursor:pointer;}
+  .fc-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;}
+  .flashcard.flipped .fc-inner{transform:rotateY(180deg);}
+  .fc-face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line);padding:14px;display:flex;align-items:center;justify-content:center;text-align:center;}
+  .fc-front{background:var(--navy);color:var(--paper-3);font-family:'Noto Serif',serif;font-weight:600;font-size:15px;}
+  .fc-back{background:var(--paper-2);transform:rotateY(180deg);font-size:12px;line-height:1.5;color:var(--ink-soft);}
+  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-faint);font-family:'IBM Plex Mono',monospace;line-height:1.6;}
+  @media (max-width:820px){ .layout{grid-template-columns:1fr;} .sidebar{position:static;} h1{font-size:24px;} .p-head, .p-body{padding-left:18px;padding-right:18px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">
+      <span>C.MÁC · TẬP 46 PHẦN I · TOÀN TẬP C.MÁC VÀ PH.ĂNGGHEN · ~196 TRANG · VIẾT CUỐI 1857</span>
+      <span class="progress" id="progressLabel">0/10 mục đã xem</span>
+    </div>
+    <div class="titlebar">
+      <div>
+        <h1>Chương về <em>Tiền tệ</em></h1>
+        <p class="subtitle">Chương II của Grundrisse — mở đầu bằng phê phán "tiền lao động" của Pru-đông, kết thúc bằng bước chuyển lịch sử-lôgích sang "tiền với tư cách là tư bản".</p>
+      </div>
+      <button class="glossbtn" onclick="openGlossary()">⚑ BẢNG THUẬT NGỮ (18 flashcard)</button>
+    </div>
+  </header>
+
+  <div class="flow">
+    <div class="flow-label">Sơ đồ lập luận — bấm để đến mục tương ứng</div>
+    <div class="flow-row" id="flowRow"></div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidebar" id="sidebar"></nav>
+    <div class="panel" id="panel"></div>
+  </div>
+
+  <footer>
+    Nguồn: C.Mác và Ph.Ăngghen Toàn tập, Tập 46, Phần I (bản dịch từ tiếng Nga, NXB Chính trị Quốc gia – Sự thật) · "Chương nói về Tiền tệ", viết cuối 1857, thuộc bản thảo Grundrisse der Kritik der politischen Oekonomie · Số trang trong dashboard là ước lượng theo vị trí trong file (mỗi bản thảo gốc của Mác đánh số trang riêng, ký hiệu [I-1], [I-2]... trong văn bản) · Trích dẫn đã diễn giải/rút gọn · Nội dung xác minh qua toàn văn bản dịch tiếng Việt trích xuất trực tiếp từ file gốc.
+  </footer>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-head"><h3>Bảng thuật ngữ cốt lõi</h3><button class="modal-close" onclick="closeGlossary()">✕</button></div>
+    <div class="modal-sub">Bấm vào thẻ để lật xem định nghĩa · 18 khái niệm xuyên suốt Chương về Tiền tệ</div>
+    <div class="card-grid" id="cardGrid"></div>
+  </div>
+</div>
+
+<script>
+const SECTIONS = [
+{ id:'a1', grp:'gA', title:'A1. Ảo tưởng của Đa-ri-mông', page:'~66–99',
+  teaser:'Mở đầu bằng phê phán số liệu ngân hàng của Đa-ri-mông (môn đồ Pru-đông): nhầm lẫn "nhu cầu tín dụng" với "nhu cầu lưu thông tiền tệ" — rồi mở rộng thành phê phán quan niệm cho rằng khủng hoảng bắt nguồn từ "địa vị đặc quyền" của vàng bạc.',
+  body:`
+  <h4>Đa-ri-mông và ảo tưởng thống kê ngân hàng</h4>
+  <p>Mác mở chương bằng phân tích tỉ mỉ, gần như một nhà kiểm toán, các số liệu mà Alfred Đa-ri-mông (môn đồ Pru-đông) dùng để chứng minh luận điểm cải cách ngân hàng. Đa-ri-mông so sánh dự trữ kim loại quý của Ngân hàng Pháp với khối lượng chứng khoán được chiết khấu, rồi đồng nhất sự vận động của khối chứng khoán ấy với <b>"nhu cầu về lưu thông"</b>. Mác vạch trần: đó là sự lẫn lộn giữa <i>nhu cầu tín dụng</i> và <i>nhu cầu lưu thông tiền tệ</i> — hai đại lượng "tính trung bình, không những không diễn ra song song, mà thường theo hướng ngược lại". Ông ví von sắc sảo: cũng như một biểu đồ tử vong chỉ ghi bệnh tật và số người chết mà quên ghi tỷ lệ sinh, biểu đồ của Đa-ri-mông bỏ sót đúng cột số liệu quan trọng nhất — khối lượng giấy bạc thực tế đang lưu thông. Mác đối chiếu từng con số cụ thể (dự trữ giảm 144 triệu phrăng trong khi chứng khoán chiết khấu chỉ tăng 108 triệu, từ 12/4 đến 13/9/1855) để chứng minh hai chuyển động này <b>không đồng nhất</b>.</p>
+  <h4>Phê phán cách giải thích khủng hoảng bằng "đặc quyền của vàng bạc"</h4>
+  <p>Từ sai lầm thống kê, Mác chuyển sang phê phán luận điểm gốc rễ của phái Pru-đông: khủng hoảng kinh tế bắt nguồn từ "địa vị đặc quyền" mà vàng bạc được hưởng trong lưu thông. Giải pháp của Đa-ri-mông — "hãy xóa bỏ đặc quyền của vàng bạc, hãy biến mọi hàng hóa thành tiền" — bị Mác châm biếm: <b>"Hãy cứ duy trì ông bố, nhưng hãy biến mỗi người thành một ông bố."</b> Ông chỉ ra tính phi lý nội tại: nếu mọi hàng hóa đều có đặc quyền của tiền thì đặc quyền ấy tự triệt tiêu.</p>
+  <h4>Phân tích trường hợp cụ thể: mất mùa lúa mì</h4>
+  <p>Để chứng minh khủng hoảng không bắt nguồn từ tiền tệ mà từ chính quan hệ sản xuất/giá trị, Mác dựng một mô hình số học: nếu nước Anh chỉ sản xuất được 1 quác-tơ lúa thay vì 30 triệu quác-tơ, giá trị của quác-tơ ấy sẽ tăng tương ứng — <b>mỗi ngày công bị "rẻ đi" 30 triệu lần</b> — cho thấy khủng hoảng sẽ nổ ra dù hoàn toàn không có xuất khẩu vàng, không có tiền kim loại. Kết luận: <b>"cuộc khủng hoảng nổ ra do mất mùa lúa mì tuyệt nhiên không phải nảy sinh từ tình trạng kim loại quý chạy ra nước ngoài"</b> — dù nó có thể trầm trọng thêm do các biện pháp ngăn chặn dòng chảy kim loại quý.</p>
+  `,
+  concepts:[
+    {t:'Nhầm lẫn tín dụng với lưu thông tiền tệ', d:'Sai lầm phương pháp luận cốt lõi mà Mác quy cho toàn bộ "sự thông thái" của Pru-đông: đồng nhất nhu cầu vay chiết khấu (tín dụng) với nhu cầu về khối lượng tiền lưu thông — hai đại lượng vận động độc lập, thậm chí ngược chiều.'},
+    {t:'"Địa vị đặc quyền" của vàng bạc', d:'Luận điểm của phái Pru-đông cho rằng khủng hoảng bắt nguồn từ việc vàng/bạc được ưu tiên làm vật ngang giá phổ biến — Mác bác bỏ bằng phân tích khủng hoảng mất mùa, vốn xảy ra độc lập với sự tồn tại của tiền kim loại.'},
+  ],
+  quotes:[
+    {q:'"Hãy cứ duy trì ông bố, nhưng hãy biến mỗi người thành một ông bố."', s:'~tr.67'},
+    {q:'Khủng hoảng do mất mùa "tuyệt nhiên không phải nảy sinh từ tình trạng kim loại quý chạy ra nước ngoài."', s:'~tr.72'},
+  ],
+  sig:'Đoạn mở đầu này thiết lập phương pháp phê phán đặc trưng của cả chương: đối chiếu số liệu thực tế và mô hình định lượng cụ thể để vạch trần sai lầm lý luận — chuẩn bị cho phê phán toàn diện hơn về "tiền lao động" ở mục tiếp theo.'
+},
+{ id:'a2', grp:'gA', title:'A2. Phê phán "tiền lao động"', page:'~99–134', flagship:true,
+  teaser:'Phân tích nội tại chứng minh sơ đồ "tiền lao động" (mỗi giờ lao động phát hành một lượng tiền tương ứng) của Pru-đông/Vai-tlinh tất yếu sụp đổ trước quy luật tăng năng suất và trước chính bản chất mâu thuẫn của hình thái hàng hóa.',
+  body:`
+  <h4>Cơ chế "tiền lao động": ý tưởng và sự hấp dẫn của nó</h4>
+  <p>Mác trình bày trung thực đề xuất của phái xã hội chủ nghĩa (Vai-tlinh trước, rồi người Anh, rồi Pru-đông): thay vì "xô-ren-ven" (tên gọi cho một phần ao xơ vàng), đơn vị tiền tệ sẽ mang tên "x giờ lao động" trực tiếp — tương tự đơn vị mét là tên gọi cho một độ dài nhất định. Sức hấp dẫn với những người xã hội chủ nghĩa: <b>công nhân sẽ vui mừng khi năng suất lao động của mình tăng lên</b>, thay vì (như hiện nay) càng làm ra nhiều của cải cho kẻ khác thì càng tự hạ giá bản thân.</p>
+  <h4>Mâu thuẫn α: bất tương dung với tăng năng suất lao động</h4>
+  <p>Mác chỉ ra nghịch lý toán học nội tại: giá trị được xác định không phải bằng thời gian lao động <i>đã</i> kết tinh, mà bằng thời gian lao động <i>cần thiết</i> tại thời điểm hiện tại. Nếu một pao vàng từng là sản phẩm của 20 giờ lao động nhưng sau đó chỉ cần 10 giờ để sản xuất, thì "danh hiệu" của nó (20 giờ) không còn đúng — nó chỉ còn thực sự bằng 10 giờ. <b>Tiền vàng mang danh hiệu "x giờ lao động" sẽ biến động dữ dội hơn bất kỳ loại tiền nào khác</b>, vì bản thân năng suất lao động (quy luật phổ biến là luôn tăng) liên tục làm mất giá thời gian lao động đã vật hóa trong sản phẩm cũ. Nếu chuyển sang tiền giấy để né tránh vấn đề này, hệ quả nghịch: <b>sức mua của tiền giấy sẽ tăng lên liên tục</b> theo đà tăng năng suất — nhưng điều này lại làm lợi cho những người <i>không phải công nhân</i> đang tích lũy loại tiền ấy, đúng cái điều mà sơ đồ này định tránh.</p>
+  <h4>Mâu thuẫn β và các hệ quả tiếp theo</h4>
+  <p>Mác tiếp tục truy vấn: nếu giả định có "tiền", dù chỉ là chứng phiếu giờ, thì phải giả định luôn cả khả năng <i>tích lũy</i> chúng, cả những hợp đồng, cam kết, khấu trừ dựa trên chúng — nghĩa là toàn bộ bộ máy tín dụng-tư bản mà sơ đồ "tiền lao động" định xóa bỏ lại tất yếu tái sinh từ chính logic nội tại của nó.</p>
+  <h4>Bất tương dung với chính hình thái hàng hóa</h4>
+  <p>Ở tầng sâu hơn, Mác chỉ ra: yêu cầu "tiền lao động" thực chất đòi hỏi mọi hàng hóa phải <i>trực tiếp</i> chuyển hóa thành tiền — tức xóa bỏ chính khoảng cách giữa giá trị và giá cả, giữa sản xuất tư nhân độc lập và sự thừa nhận xã hội chỉ đến được thông qua trao đổi thị trường. Nhưng khoảng cách ấy không phải là khiếm khuyết kỹ thuật có thể sửa bằng cải cách ngân hàng — nó là <b>đặc trưng cấu trúc tất yếu</b> của sản xuất hàng hóa tư nhân.</p>
+  `,
+  concepts:[
+    {t:'Tiền lao động (labour money)', d:'Đề xuất của Vai-tlinh/Pru-đông: tiền tệ mang tên gọi trực tiếp là số giờ lao động, nhằm xóa bỏ khoảng cách giữa lao động và tiền công.'},
+    {t:'Bất tương dung với tăng năng suất', d:'Mâu thuẫn toán học: nếu giá trị luôn được đo bằng thời gian lao động CẦN THIẾT hiện tại (luôn giảm do tăng năng suất), một đơn vị tiền "x giờ lao động" cố định sẽ liên tục sai lệch, mất ổn định hơn cả tiền vàng thông thường.'},
+    {t:'Khoảng cách giá trị – giá cả', d:'Đặc trưng cấu trúc của sản xuất hàng hóa tư nhân mà "tiền lao động" ảo tưởng có thể xóa bỏ bằng cải cách kỹ thuật ngân hàng.'},
+  ],
+  quotes:[
+    {q:'Tiền mang danh "x giờ lao động" sẽ "chịu những biến động lớn hơn bất kỳ loại tiền nào khác."', s:'~tr.103'},
+  ],
+  sig:'Đây là hạt nhân lý luận của toàn bộ phê phán Pru-đông trong Grundrisse — phân tích này là nguồn gốc trực tiếp cho phân biệt "giá trị/giá cả" và "lao động cụ thể/lao động trừu tượng" mà Mác sẽ hệ thống hóa đầy đủ hơn trong "Tư bản luận", chương 1 về hàng hóa.'
+},
+{ id:'a3', grp:'gA', title:'A3. Ba nấc thang lịch sử của xã hội', page:'~134–140', flagship:true,
+  teaser:'Đoạn văn nổi tiếng nhất của cả chương: ba hình thái phát triển lịch sử của cá nhân — lệ thuộc cá nhân, lệ thuộc vào vật (độc lập cá nhân), và cá tính tự do phát triển toàn diện.',
+  body:`
+  <h4>Trao đổi phổ biến giả định sự tan rã các quan hệ lệ thuộc cổ truyền</h4>
+  <p>Mác mở mục bằng luận điểm: việc mọi sản phẩm và hoạt động chuyển hóa thành giá trị trao đổi giả định sự tan rã của mọi quan hệ phụ thuộc cá nhân cố định trong sản xuất — đồng thời giả định một <b>sự lệ thuộc toàn diện lẫn nhau</b> giữa những người sản xuất độc lập. Ông phê phán A.Smith vì coi trạng thái này (trao đổi, phân công) là "tiền lịch sử" theo tinh thần thế kỷ XVIII — trong khi thực ra <b>đó chính là sản phẩm của lịch sử</b>.</p>
+  <h4>Đồng tiền trong túi = quyền lực xã hội trong túi</h4>
+  <p>Luận điểm cô đọng: mối liên hệ xã hội của các cá nhân biểu thị qua giá trị trao đổi, vì chỉ qua đó hoạt động/sản phẩm của một cá nhân mới thực sự trở thành hoạt động/sản phẩm ĐỐI VỚI CHÍNH anh ta. Quyền lực mà một cá nhân thực hiện với hoạt động của người khác nằm ngay ở việc anh ta là chủ sở hữu giá trị trao đổi, của tiền. <b>"Cá nhân mang trong cái túi của mình quyền lực xã hội của mình cũng như mối liên hệ của mình với xã hội."</b></p>
+  <h4>BA NẤC THANG của sự phát triển lịch sử</h4>
+  <p>Đây là đoạn được trích dẫn nhiều nhất trong toàn bộ Grundrisse, tóm tắt lý luận lịch sử của Mác thành ba giai đoạn:</p>
+  <ol>
+    <li><b>Quan hệ lệ thuộc cá nhân</b> (ban đầu hoàn toàn tự nhiên) — hình thái xã hội đầu tiên, trong đó năng suất con người chỉ phát triển ở quy mô nhỏ, tại những điểm tách biệt.</li>
+    <li><b>Sự độc lập cá nhân dựa trên sự lệ thuộc vào vật</b> — hình thái lớn thứ hai, nhờ đó lần đầu tiên hình thành một hệ thống trao đổi xã hội phổ biến, những quan hệ vạn năng, những nhu cầu toàn diện và những tiềm năng tổng hợp. Đây chính là xã hội tư sản hiện đại.</li>
+    <li><b>Cá tính tự do</b>, dựa trên sự phát triển toàn diện của các cá nhân và sự chuyển hóa năng suất tập thể mang tính xã hội của họ thành tài sản xã hội của chính họ — nấc thang thứ ba.</li>
+  </ol>
+  <p>Mác nhấn mạnh: <b>"Nấc thứ hai tạo điều kiện cho nấc thứ ba."</b> — nghĩa là xã hội tư sản, dù tha hóa, là bước trung gian LỊCH SỬ CẦN THIẾT, không thể nhảy vọt bỏ qua.</p>
+  <h4>Phê phán cả hai cực: hoài cổ lãng mạn và tự mãn tư sản</h4>
+  <p>Mác kết mục bằng phê phán cân bằng cả hai thái độ: <b>"Thật là nực cười nếu than thở luyến tiếc tính chất đầy đủ ban đầu ấy của cá nhân, và cũng nực cười chẳng kém thế nếu tin vào sự cần thiết phải dừng lại ở tình trạng hoàn toàn trống rỗng hiện nay."</b> Sự lệ thuộc dưới dạng vật (thay vì lệ thuộc cá nhân trực tiếp) vẫn đáng chọn hơn — nhưng bản thân nó cũng chỉ là một sản phẩm lịch sử, một giai đoạn phải vượt qua, không phải một quan hệ "tự nhiên" gắn liền vĩnh viễn với cá tính con người.</p>
+  `,
+  concepts:[
+    {t:'Ba nấc thang phát triển lịch sử', d:'(1) Lệ thuộc cá nhân trực tiếp → (2) Độc lập cá nhân dựa trên lệ thuộc vào vật (xã hội tư sản/giá trị trao đổi) → (3) Cá tính tự do phát triển toàn diện, kiểm soát tập thể năng lực xã hội của chính mình.'},
+    {t:'"Quyền lực xã hội trong túi"', d:'Hình ảnh cô đọng: dưới chế độ trao đổi giá trị, quyền lực xã hội của cá nhân được vật chất hóa, mang theo được, dưới dạng tiền.'},
+    {t:'Vật hóa quan hệ xã hội thành quan hệ giữa các vật', d:'Thông qua giá trị trao đổi, quan hệ xã hội giữa các cá nhân chuyển hóa thành quan hệ xã hội giữa các vật — nền tảng triết học cho khái niệm sau này gọi là "sùng bái hàng hóa" trong Tư bản luận.'},
+  ],
+  quotes:[
+    {q:'"Cá nhân mang trong cái túi của mình quyền lực xã hội của mình."', s:'~tr.136'},
+    {q:'"Nấc thứ hai tạo điều kiện cho nấc thứ ba."', s:'~tr.139'},
+    {q:'"Thật là nực cười nếu than thở luyến tiếc tính chất đầy đủ ban đầu ấy của cá nhân."', s:'~tr.140'},
+  ],
+  sig:'Sơ đồ ba nấc thang này là một trong những phát biểu súc tích nhất về lý luận lịch sử của Mác — thường được đối chiếu với sơ đồ 5 hình thái kinh tế-xã hội quen thuộc, cho thấy Mác trẻ hình dung tiến trình lịch sử linh hoạt và biện chứng hơn nhiều so với cách trình bày giáo khoa hóa sau này.'
+},
+{ id:'a4', grp:'gA', title:'A4. Vật hóa quan hệ xã hội', page:'~140–148',
+  teaser:'Vì sao con người "tin tưởng" vào tiền hơn tin vào nhau — và vì sao đó không phải là bản chất "tự nhiên" của cá tính, mà là một sản phẩm lịch sử có thể (và sẽ) bị vượt qua.',
+  body:`
+  <h4>Tiền như "vật bảo đảm xã hội"</h4>
+  <p>Mác trích dẫn chính các nhà kinh tế học: tiền tồn tại vì con người dành cho một VẬT sự tín nhiệm mà họ, với tư cách cá nhân, không dành cho nhau. Nhưng tại sao lại tín nhiệm vật? Câu trả lời của Mác: vật ấy chỉ đáng tín nhiệm với tư cách là <b>quan hệ đã vật hóa [Versachlichung] giữa các cá nhân</b>, là giá trị trao đổi đã được vật hóa. Các cá nhân đã làm cho quan hệ xã hội của chính mình tha hóa khỏi bản thân mình, dưới dạng vật.</p>
+  <h4>Nghịch lý của sự tha hóa: vừa sinh ra vấn đề, vừa tạo phương tiện khắc phục</h4>
+  <p>Mác lưu ý một biện chứng tinh tế: cùng với đà phát triển của tha hóa (giá biểu, tỷ giá hối đoái, bưu chính, điện báo thương mại), lại nảy sinh những phương tiện — trên chính cơ sở tha hóa ấy — giúp từng cá nhân nắm được thông tin về hoạt động của TẤT CẢ những cá nhân khác. Đây là mầm mống cho khả năng có "một nền thống kê phổ biến" — Mác gợi ý (dù không phát triển đầy đủ) rằng chính sự phát triển tột độ của tha hóa lại tạo ra điều kiện vật chất để vượt qua nó.</p>
+  <h4>Phê phán quan điểm "lãng mạn" lẫn quan điểm "tự nhiên hóa"</h4>
+  <p>Đoạn quan trọng nhất của mục: Mác phản bác việc coi mối liên hệ mang dạng vật này là <b>"mối liên hệ tự nhiên không tách rời khỏi bản chất cá tính"</b>. Ngược lại: <b>"Mối liên hệ ấy là sản phẩm của các cá nhân. Nó là sản phẩm lịch sử."</b> Tính tha hóa và độc lập mà trong đó mối liên hệ ấy tồn tại đối lập với các cá nhân, chỉ chứng minh rằng con người <i>vẫn đang trong quá trình tạo ra</i> những điều kiện cho đời sống xã hội của mình, chứ <i>chưa thực sự sống</i> đời sống xã hội xuất phát từ những điều kiện ấy.</p>
+  <h4>Cá tính "đầy đủ" thời cổ và cá tính "trống rỗng" hiện đại</h4>
+  <p>Mác giải thích nghịch lý: ở những giai đoạn sớm hơn, cá nhân biểu hiện ra "đầy đủ" hơn — chính vì họ CHƯA tạo ra được những quan hệ xã hội phong phú, phổ biến để rồi đem đối lập những quan hệ ấy với bản thân mình như những lực lượng độc lập. Sự phát triển toàn diện của cá tính — điều làm nền tảng cho một cá tính tự do thực sự ở nấc thang thứ ba — <b>lại chính có tiền đề là hoạt động sản xuất trên cơ sở giá trị trao đổi</b>, cùng với sự tha hóa phổ biến của cá nhân mà nó kéo theo.</p>
+  `,
+  concepts:[
+    {t:'Vật hóa [Versachlichung]', d:'Quá trình quan hệ xã hội giữa người với người chuyển hóa thành quan hệ giữa các vật (tiền, hàng hóa) — tiền chỉ được tín nhiệm vì nó LÀ quan hệ xã hội đã vật hóa.'},
+    {t:'Tha hóa như tiền đề của giải phóng', d:'Biện chứng đặc trưng của Mác trẻ: chính sự phát triển tột độ của tha hóa (giá biểu, thông tin thị trường toàn cầu) lại tạo ra điều kiện vật chất/thông tin để CÓ THỂ vượt qua tha hóa.'},
+  ],
+  quotes:[
+    {q:'"Mối liên hệ ấy là sản phẩm của các cá nhân. Nó là sản phẩm lịch sử."', s:'~tr.144'},
+  ],
+  sig:'Đây là tiền thân trực tiếp của lý luận "sùng bái hàng hóa" (commodity fetishism) mà Mác sẽ trình bày hệ thống trong chương 1 "Tư bản luận" — cho thấy khái niệm ấy đã hình thành từ 1857, mười năm trước khi "Tư bản luận" xuất bản.'
+},
+{ id:'a5', grp:'gA', title:'A5. Nguồn gốc lịch sử của hình thái tiền', page:'~148–162',
+  teaser:'Từ muối, da thú, súc vật, nô lệ — đến kim loại quý: hành trình lịch sử-lôgích của việc một hàng hóa đặc biệt tự tách ra làm "vật ngang giá phổ biến".',
+  body:`
+  <h4>Ba tính quy định của hàng hóa-tiền</h4>
+  <p>Mác trình bày lôgích của sự xuất hiện tiền: hàng hóa trở thành giá trị trao đổi, và giá trị trao đổi cần một dạng tồn tại đặc biệt bên cạnh hàng hóa — một hình thái (1) có thể đổi lấy mọi hàng hóa, (2) do đó là hàng hóa phổ biến (đặc điểm tự nhiên bị xóa nhòa), (3) chứa đựng thước đo khả năng trao đổi. <b>Tiền tệ xuất hiện không phải bằng con đường thỏa thuận</b> — cũng như nhà nước vậy — mà một cách tự phát từ chính quá trình trao đổi.</p>
+  <h4>Những "ứng viên" đầu tiên của vai trò tiền: muối, da, súc vật, nô lệ</h4>
+  <p>Thoạt đầu, vai trò tiền tệ được đảm nhận bởi bất kỳ hàng hóa nào được chấp nhận rộng rãi nhất trong lưu thông — thường vì <i>bản thân nó</i> là vật phẩm hữu dụng phổ biến. Mác liệt kê: muối, da thú, súc vật, nô lệ. <b>Ở giai đoạn này, hàng hóa trở thành tiền NHỜ giá trị sử dụng đặc biệt của nó</b> — nhưng trong quá trình phát triển tiếp theo diễn ra điều ngược lại: hàng hóa CÀNG ÍT là vật phẩm tiêu dùng trực tiếp thì lại càng đại biểu tốt hơn cho chức năng trao đổi thuần túy.</p>
+  <h4>Vì sao kim loại quý thắng thế</h4>
+  <p>Mác liệt kê các thuộc tính vật lý quyết định: <b>tính bền lâu, tính không biến đổi, khả năng phân chia và tái hợp, khả năng vận chuyển dễ dàng</b> (giá trị trao đổi lớn trong thể tích nhỏ). Đồng — đóng vai trò tiền tệ lớn ở các dân tộc cổ xưa — hội tụ cả hai yếu tố: giá trị sử dụng đặc biệt (công cụ sản xuất) và tính bền vững. Về sau, vàng bạc tách hẳn khỏi các kim loại khác vì không bị ôxy hóa, có chất lượng đồng nhất, và — điểm quan trọng — <b>tính hữu ích trực tiếp của chúng bị đẩy xuống hàng thứ yếu</b>, khiến chúng đại biểu "thuần khiết" hơn cho giá trị chỉ dựa trên trao đổi.</p>
+  <h4>Từ thước đo tưởng tượng đến kim loại thực</h4>
+  <p>Ở trình độ sơ khai của trao đổi, tiền tệ "vẫn còn chủ yếu biểu hiện với tư cách là thước đo hơn là công cụ trao đổi thực sự" — Mác dẫn ví dụ: ở một số dân tộc châu Phi, người ta dùng một mẩu vật tượng trưng cho sắt làm đơn vị tính toán thuần túy tưởng tượng, trong khi vỏ sò và các vật khác nằm trên một "dải" mà đỉnh cuối cùng chính là vàng bạc.</p>
+  `,
+  concepts:[
+    {t:'Tiền xuất hiện "tự phát", không do thỏa thuận', d:'Giống như nhà nước theo quan niệm của Mác, tiền tệ không ra đời từ một khế ước có ý thức mà nảy sinh tự phát từ chính quá trình trao đổi lặp đi lặp lại.'},
+    {t:'Đảo ngược giữa giá trị sử dụng và chức năng tiền tệ', d:'Ban đầu hàng hóa thành tiền NHỜ giá trị sử dụng đặc biệt (da, súc vật); về sau, hàng hóa càng ít giá trị sử dụng trực tiếp thì càng thích hợp làm tiền thuần túy.'},
+    {t:'Bốn thuộc tính vật lý quyết định của kim loại quý', d:'Bền lâu, không biến đổi hóa học, khả năng phân chia/tái hợp, giá trị lớn trong thể tích nhỏ — giải thích tại sao vàng bạc thắng thế trong lịch sử làm chất liệu tiền tệ.'},
+  ],
+  quotes:[
+    {q:'"Tiền tệ xuất hiện không phải bằng con đường thỏa thuận, cũng giống như nhà nước vậy."', s:'~tr.150'},
+  ],
+  sig:'Mục này là một mẫu mực phương pháp luận: Mác không mô tả tiền như một quy ước xã hội tùy tiện, mà truy nguyên nó như sản phẩm TẤT YẾU của chính lôgích nội tại của trao đổi hàng hóa — cách tiếp cận này định hình toàn bộ chương 1-3 của "Tư bản luận" sau này.'
+},
+{ id:'a6', grp:'gA', title:'A6. Kim loại quý: hóa học và khoáng vật học của tiền', page:'~162–183',
+  teaser:'Một đoạn bất ngờ: Mác đi sâu vào tỷ trọng, nhiệt độ nóng chảy, độ dát mỏng của vàng và bạc — chứng minh việc nghiên cứu thuộc tính vật lý của tiền không hề nằm ngoài phạm vi kinh tế chính trị học.',
+  body:`
+  <h4>Phản bác Pru-đông: vật lý học của tiền KHÔNG nằm ngoài kinh tế chính trị học</h4>
+  <p>Mác mở đầu bằng một tuyên bố phương pháp luận thú vị: nghiên cứu kim loại quý với tư cách là hiện thân vật chất của quan hệ tiền tệ hoàn toàn không nằm ngoài lĩnh vực kinh tế chính trị học — <b>cũng như thuộc tính vật lý của màu sắc và đá cẩm thạch không nằm ngoài lĩnh vực hội họa và điêu khắc</b>. Những thuộc tính mà hàng hóa cần có để trở thành "chất liệu của tiền" xuất phát trực tiếp từ những đòi hỏi khái niệm của bản thân giá trị trao đổi.</p>
+  <h4>Dữ liệu hóa học cụ thể</h4>
+  <p>Mác trích dẫn (từ các nguồn khoa học đương thời) những thông số rất cụ thể: <b>Vàng (Au)</b> — tỷ trọng 19,5; nhiệt độ nóng chảy 1.200°C; độ dát mỏng phi thường (1 chỉ vàng có thể kéo thành 500 bộ sợi hoặc dát thành tấm mỏng dưới 1/20.000 in-sơ); không tan trong axit thường, chỉ tan trong nước cường toan. <b>Bạc (Ag)</b> — tỷ trọng 10, nhiệt độ nóng chảy 1.000°C, độ dát mỏng lớn, thường có ở dạng hợp kim với chì. Ông còn ghi cả các thuộc tính khoáng vật học: cách vàng xuất hiện trong tự nhiên (cục nguyên chất, hạt lẫn trong đá hoa cương, cát sông), phương pháp đãi vàng dựa trên tỷ trọng lớn.</p>
+  <h4>Từ vật lý học đến lý luận giá trị</h4>
+  <p>Điều đáng chú ý là Mác không dừng lại ở việc liệt kê dữ kiện khoa học — ông nối chúng trực tiếp với lý luận: <b>"Các kim loại quý có những thuộc tính vật lý thuần nhất, cho nên những số lượng như nhau của các kim loại ấy phải là đồng nhất... vấn đề lại không phải như vậy đối với những số lượng súc vật hay ngũ cốc như nhau"</b> — nghĩa là tính đồng chất hóa học hoàn hảo của vàng/bạc (khác với gia súc hay ngũ cốc vốn không bao giờ hoàn toàn đồng nhất) chính là điều kiện vật chất cho phép chúng đóng vai trò đơn vị đo lường giá trị chuẩn xác. Ông còn ghi nhận thêm: tỷ trọng lớn (giá trị cao trong thể tích nhỏ) của vàng bạc "được lặp lại trong thế giới các giá trị" — chúng chứa đựng nhiều thời gian lao động vật hóa trong một thể tích nhỏ, khiến chúng vừa tiện lợi cho lưu thông (mang theo trong túi) vừa tiện lợi cho tích lũy.</p>
+  `,
+  concepts:[
+    {t:'Tính đồng chất vật lý làm nền cho tính đồng chất kinh tế', d:'Vì các mẫu vàng/bạc cùng khối lượng luôn đồng nhất về mặt hóa học (khác với súc vật hay ngũ cốc), chúng có thể đóng vai trò đơn vị đo giá trị chuẩn xác, có thể chia nhỏ và tái hợp mà không mất tính chất.'},
+    {t:'"Vật lý học của tiền" là một phần của kinh tế chính trị học', d:'Luận điểm phương pháp luận: các thuộc tính vật chất của chất liệu tiền tệ không phải chi tiết ngoài lề mà là điều kiện tất yếu để chất liệu ấy thực hiện được chức năng kinh tế của nó.'},
+  ],
+  quotes:[
+    {q:'Nghiên cứu kim loại quý "không nằm ngoài kinh tế chính trị học" — như thuộc tính màu sắc không nằm ngoài hội họa.', s:'~tr.163'},
+  ],
+  sig:'Đoạn này minh họa sinh động phương pháp làm việc của Mác: ông đọc và trích dẫn cả sách hóa học, khoáng vật học khi nghiên cứu kinh tế — phù hợp với sở thích của người đọc quan tâm đến dữ liệu thực tế, công thức chính xác đằng sau các khái niệm kinh tế trừu tượng.'
+},
+{ id:'b1', grp:'gB', title:'B1. Lưu thông hàng hóa quy định lưu thông tiền tệ', page:'~183–186',
+  teaser:'Hàng hóa đưa tiền vào lưu thông cũng như tiền đưa hàng hóa vào lưu thông — hai dòng chảy quy định lẫn nhau; ba yếu tố cần phân tích: hình thức vận động, khối lượng tiền, và tốc độ lưu thông.',
+  body:`
+  <h4>Hai dòng chảy đối lập nhưng quy định lẫn nhau</h4>
+  <p>Mác mở phần B bằng hình ảnh cơ học đơn giản: hàng hóa từ tay A chuyển sang tay B, trong khi tiền từ tay B chuyển sang tay A. <b>"Nếu tiền là phương tiện lưu thông hàng hóa, thì hàng hóa cũng là phương tiện lưu thông tiền tệ."</b> Ông phân biệt lưu thông "tự nhiên" (xuất phát từ vô số điểm, không có trung tâm) với lưu thông qua trung gian ngân hàng (có tính hướng tâm) — và lưu ý: trao đổi vàng bạc GIỮA các quốc gia (xuất nhập khẩu kim loại quý) không phải là "lưu thông" theo nghĩa chặt, vì ở đó vàng bạc đóng vai trò hàng hóa, không phải tiền.</p>
+  <h4>Ba yếu tố cần phân tích khi xét chu chuyển tiền tệ</h4>
+  <p>Mác đề ra khung phân tích có tính hệ thống: (1) <b>hình thức/tuyến đi</b> của vận động tiền tệ; (2) <b>khối lượng tiền lưu thông</b>; (3) <b>tốc độ lưu thông</b>. Ông nhấn mạnh: những yếu tố quyết định lưu thông hàng hóa (dân số, phân bố thành thị-nông thôn, phát triển giao thông, tập trung công nghiệp...) đồng thời gián tiếp quyết định lưu thông tiền tệ — <b>"Lưu thông hàng hóa là tiền đề ban đầu của lưu thông tiền tệ."</b></p>
+  <h4>Hai định nghĩa khác nhau về tiền bắt đầu phân kỳ</h4>
+  <p>Mục này khép lại bằng việc đặt nền cho toàn bộ cấu trúc B2-B4 tiếp theo: Mác phân biệt <b>tiền với tư cách thước đo</b> (yếu tố trong đó hàng hóa được thực hiện như giá trị trao đổi trên ý niệm) và <b>tiền với tư cách phương tiện trao đổi</b> (công cụ lưu thông thực sự) — hai định nghĩa "tác động theo những hướng hoàn toàn khác nhau", và mối quan hệ giữa sự chuyển hóa trên ý niệm và sự chuyển hóa thực sự thành tiền sẽ là chủ đề triển khai của các mục sau.</p>
+  `,
+  concepts:[
+    {t:'Lưu thông hàng hóa ⇄ lưu thông tiền tệ', d:'Hai dòng chảy đối lập chiều nhưng quy định lẫn nhau chặt chẽ — lưu thông hàng hóa là tiền đề ban đầu, nhưng lưu thông tiền tệ quay lại tác động đến mức độ lưu thông hàng hóa.'},
+    {t:'Ba yếu tố phân tích chu chuyển tiền tệ', d:'Khung phân tích của Mác: (1) hình thức/tuyến vận động, (2) khối lượng tiền, (3) tốc độ lưu thông — nền tảng cho lý thuyết về khối lượng tiền cần thiết cho lưu thông.'},
+  ],
+  quotes:[
+    {q:'"Lưu thông hàng hóa là tiền đề ban đầu của lưu thông tiền tệ."', s:'~tr.184'},
+  ],
+  sig:'Mục ngắn này là bản lề chuyển từ phân tích nguồn gốc lịch sử của tiền (mục A) sang phân tích có hệ thống các CHỨC NĂNG của tiền trong nền kinh tế đã phát triển (mục B2-B4) — mô hình ba chức năng này ảnh hưởng trực tiếp đến cấu trúc chương 3 "Tư bản luận".'
+},
+{ id:'b2', grp:'gB', title:'B2. Tiền là thước đo giá trị', page:'~186–195',
+  teaser:'Để làm thước đo, vàng không cần thực sự có mặt — chỉ cần tồn tại "trên ý niệm". Nhưng thước đo ấy tự nó cũng là một hàng hóa có giá trị biến động — mâu thuẫn đầu tiên của tiền.',
+  body:`
+  <h4>Thước đo chỉ cần tồn tại trên ý niệm</h4>
+  <p>Mác chỉ ra một điểm tinh tế: khi dùng làm ĐƠN VỊ ĐO LƯỜNG, sự tồn tại vật chất thực sự của tiền — thậm chí khối lượng vàng/bạc cụ thể — không hề quan trọng; tiền được dùng "chỉ có trong ý niệm, không tồn tại" theo nghĩa vật chất. Nếu nói một pao bông giá 8 pen-ni, ta chỉ đang nói pao bông ấy bằng 1/116 ao-xơ vàng — một tỷ lệ được xác định bởi thời gian lao động vật hóa trong cả hai thứ, chứ không cần một đồng tiền vật lý nào phải hiện diện.</p>
+  <h4>Phương trình lao động: cách xác lập tỷ giá vàng-hàng hóa</h4>
+  <p>Mác giải thích cơ chế: nếu lao động trực tiếp sản xuất vàng cho ra một lượng vàng nhất định trong một ngày công, thì thông qua cạnh tranh (làm các ngày lao động trở nên tương đương), người ta có thể tính được lượng vàng "chứa" trong bất kỳ hàng hóa nào bằng cách so sánh thời gian lao động. Nhưng ông lưu ý: quá trình xác định "giá cả" cho MỌI hàng hóa là một quá trình <i>dần dần</i>, giả định trao đổi thường xuyên, lặp lại — không phải một phép tính tức thời.</p>
+  <h4>Mâu thuẫn đầu tiên: thước đo bản thân cũng biến động giá trị</h4>
+  <p>Đây là hạt nhân lý luận của mục: đối với tiền-với-tư-cách-thước-đo, sự biến động giá trị của bản thân vàng/bạc "không có ý nghĩa" (vì hai quan hệ khác nhau vẫn có thể biểu thị rõ bằng một thước đo biến đổi cũng như bằng thước đo cố định — như đo bằng mét co giãn vẫn so sánh được độ dài tương đối). Nhưng đây chính là nơi bộc lộ ra <b>sự khác biệt giữa tiền với tư cách "thước đo thuần túy ý niệm" và tiền với tư cách một hàng hóa đặc biệt có giá trị riêng biến động</b> — mầm mống cho các mâu thuẫn sẽ triển khai đầy đủ hơn ở các chức năng sau.</p>
+  `,
+  concepts:[
+    {t:'Tiền-thước đo tồn tại "trên ý niệm"', d:'Ở chức năng đo lường giá trị, tiền không cần hiện diện vật chất — chỉ cần một tỷ lệ quy đổi lý thuyết dựa trên thời gian lao động, giống đơn vị mét không cần một "cây mét chuẩn" vật lý cụ thể mỗi lần đo.'},
+    {t:'Mâu thuẫn giữa thước đo và hàng hóa-có-giá-trị-riêng', d:'Vàng vừa là ĐƠN VỊ ĐO (lý tưởng, cố định) vừa là một HÀNG HÓA thực (giá trị biến động theo năng suất khai thác) — hai vai trò này về nguyên tắc mâu thuẫn nhau, mầm mống của các khủng hoảng tiền tệ.'},
+  ],
+  quotes:[
+    {q:'Với tư cách thước đo, tiền "chỉ có trong ý niệm, không tồn tại" về mặt vật chất.', s:'~tr.187'},
+  ],
+  sig:'Phân tích "thước đo giá trị" này là nguồn trực tiếp cho phần tương ứng trong chương 3 "Tư bản luận" — nơi Mác hệ thống hóa đầy đủ ba chức năng của tiền (thước đo giá trị, phương tiện lưu thông, tiền với tư cách tiền).'
+},
+{ id:'b3', grp:'gB', title:'B3. Tiền là phương tiện lưu thông', page:'~195–209',
+  teaser:'Khi tiền thực sự phải "chạy" từ tay này sang tay khác để làm trung gian trao đổi, những quy luật hoàn toàn khác xuất hiện — khối lượng và tốc độ lưu thông trở thành vấn đề trung tâm.',
+  body:`
+  <h4>Từ thước đo ý niệm đến công cụ lưu thông hiện thực</h4>
+  <p>Khác với chức năng đo lường (chỉ cần tồn tại trên ý niệm), khi đóng vai trò <b>phương tiện lưu thông</b>, tiền phải thực sự chuyển từ tay người này sang tay người khác — nó phải hiện diện vật chất, phải "chạy" (bánh xe lưu thông). Mác phân tích: T-H-H-T (tiền-hàng-hàng-tiền) cũng đúng như H-T-T-H (hàng-tiền-tiền-hàng) tùy điểm xuất phát ta chọn — điểm khác biệt then chốt là hàng hóa có sự khác biệt về CHẤT (mỗi loại một công dụng riêng) trong khi tiền chỉ khác nhau về LƯỢNG.</p>
+  <h4>Điều kiện để có "lưu thông" theo đúng nghĩa</h4>
+  <p>Mác phân biệt lưu thông với các hình thức trao đổi hàng hóa khác (thương mại trao đổi trực tiếp, cung cấp hiện vật, đảm phụ phong kiến): để có lưu thông thực sự cần (1) hàng hóa đã được cho trước dưới hình thức GIÁ CẢ, và (2) các hành vi trao đổi diễn ra không phải như những hành vi cá lẻ mà như <b>một dòng liên tục</b>, một hệ thống các hành vi trao đổi bao trùm toàn xã hội.</p>
+  <h4>Sự khác biệt giữa chuyển hóa trên ý niệm và chuyển hóa thực sự</h4>
+  <p>Đây là điểm mấu chốt nối B2 và B3: tiền, với tư cách phương tiện lưu thông, chỉ đưa vào lưu thông những hàng hóa <i>đã</i> chuyển hóa thành tiền trên ý niệm — không chỉ trong đầu óc từng cá nhân, mà trong quan niệm CHUNG của xã hội (của cả hai bên mua-bán). Nhưng sự chuyển hóa trên ý niệm này (định giá) và sự chuyển hóa THỰC SỰ (bán được hàng, nhận được tiền) <b>không được quyết định bởi cùng một loại quy luật</b> — một hàng hóa có thể được ĐỊNH GIÁ đúng nhưng không hề BÁN ĐƯỢC. Đây chính là mầm mống lý luận của khả năng khủng hoảng nằm ngay trong bản thân hình thái tiền tệ, độc lập với bất kỳ sự "xáo trộn" bên ngoài nào.</p>
+  `,
+  concepts:[
+    {t:'T-H-H-T và H-T-T-H', d:'Hai cách viết công thức chu chuyển tương đương về hình thức (tiền-hàng-hàng-tiền hay hàng-tiền-tiền-hàng) — khác biệt cốt lõi: hàng hóa có tính dị chất, tiền chỉ có tính đồng chất về lượng.'},
+    {t:'Chuyển hóa trên ý niệm vs. chuyển hóa thực sự', d:'Một hàng hóa được ĐỊNH GIÁ (chuyển hóa thành tiền trên ý niệm) không đảm bảo nó sẽ THỰC SỰ BÁN ĐƯỢC — khoảng cách này chứa đựng khả năng khủng hoảng ngay trong bản chất của tiền tệ.'},
+  ],
+  quotes:[
+    {q:'Hàng hóa khác nhau về CHẤT, "còn tiền khác thì không có sự khác biệt ấy — tiền chỉ có sự khác biệt về lượng."', s:'~tr.197'},
+  ],
+  sig:'Luận điểm về khoảng cách giữa "bán được về ý niệm" và "bán được thực sự" là một trong những đóng góp lý luận quan trọng của Mác về khả năng khủng hoảng cố hữu trong nền kinh tế tiền tệ — đối lập trực tiếp với "định luật Say" (cung tự tạo ra cầu) của kinh tế học cổ điển.'
+},
+{ id:'b4', grp:'gB', title:'B4. Tiền là đại biểu của cải — bước chuyển sang tư bản', page:'~209–262', flagship:true,
+  teaser:'Chức năng thứ ba và sâu sắc nhất: tiền như của cải tự thân (tích lũy). Chương khép lại bằng khám phá chấn động: sở hữu dựa trên lao động của chính mình, phát triển đến cùng, lại đảo thành sở hữu dựa trên chiếm đoạt lao động kẻ khác — mở cửa sang Chương về Tư bản.',
+  body:`
+  <h4>Tiền với tư cách tiền: của cải mang hình thái độc lập</h4>
+  <p>Chức năng thứ ba — dài và quan trọng nhất — xem xét tiền không còn chỉ là thước đo hay phương tiện lưu thông, mà như <b>đại biểu vật chất độc lập của của cải nói chung</b>. Mác phân tích chi tiết mâu thuẫn giữa các chức năng: đối với tiền-thước-đo và tiền-phương-tiện-lưu-thông, sự biến động giá trị riêng của vàng/bạc "không có ý nghĩa" — nhưng đối với tiền-với-tư-cách-là-tiền (như nó xuất hiện trong các hợp đồng dài hạn, các khoản tích lũy), sự biến động ấy lại có ý nghĩa quyết định, bộc lộ đầy đủ những mâu thuẫn nội tại của bản thân phạm trù tiền tệ.</p>
+  <h4>Tại sao kim loại quý phù hợp với tích lũy</h4>
+  <p>Mác nối lại luận điểm vật lý học ở mục A6: tỷ trọng lớn của vàng/bạc (giá trị lớn trong thể tích nhỏ) "được lặp lại trong thế giới các giá trị" — chính đặc tính này khiến chúng vừa tiện cho việc <i>mang theo</i> (lưu thông) vừa tiện cho việc <i>cất giữ</i> một lượng của cải lớn trong không gian nhỏ mà không biến chất theo thời gian (khác sắt, chì).</p>
+  <h4>Bổ sung chương trình nghiên cứu còn dang dở</h4>
+  <p>Mác tự liệt kê những đề mục ông định triển khai thêm nhưng chưa kịp viết đầy đủ: tiền đúc; lịch sử khai thác vàng bạc; nguyên nhân biến động giá trị kim loại quý và ảnh hưởng của nó tới các giai cấp; quan hệ giữa khối lượng phương tiện lưu thông và biến động giá cả qua các thế kỷ XVI-XIX; ảnh hưởng "phá hoại" của tiền tệ — một danh sách cho thấy quy mô dự định ban đầu của Mác còn lớn hơn nhiều so với những gì ông kịp hoàn thành.</p>
+  <h4>KẾT LUẬN CHẤN ĐỘNG: bí mật của "tự do và bình đẳng" trong trao đổi giản đơn</h4>
+  <p>Đoạn kết chương là một trong những bước ngoặt lý luận quan trọng nhất của toàn bộ Grundrisse. Mác tổng kết: trong lưu thông giản đơn thuần túy, quan hệ giữa các cá nhân — về nội dung — chỉ là mối quan tâm thỏa mãn nhu cầu riêng; về hình thức — là trao đổi ngang giá. <b>Sở hữu, ở đây, được giả định chỉ ở dạng: chiếm hữu sản phẩm lao động của người khác BẰNG lao động của chính mình</b> — vì sản phẩm lao động của bản thân mình lại được mua bằng lao động của người khác. Hình thức sở hữu này — cũng như tự do và bình đẳng — được giả định ngay trong quan hệ trao đổi giản đơn ấy.</p>
+  <p>Nhưng Mác báo trước cú lật lịch sử: <b>"Trong quá trình phát triển sau này của giá trị trao đổi, tình hình này sẽ biến đổi một cách căn bản"</b> — và cuối cùng người ta sẽ thấy rằng <b>quyền tư hữu về sản phẩm lao động của chính bản thân mình lại đồng nhất với sự TÁCH BIỆT giữa lao động và sở hữu</b>: lao động (của người làm thuê) sẽ tạo ra sở hữu của kẻ khác (nhà tư bản), còn quyền sở hữu (của nhà tư bản) sẽ tạo ra khả năng chi phối lao động của người khác. Ngay sau câu văn này, Mác mở chương tiếp theo: <b>CHƯƠNG NÓI VỀ TƯ BẢN.</b></p>
+  `,
+  concepts:[
+    {t:'Tiền với tư cách là tiền (đại biểu của cải)', d:'Chức năng thứ ba, sâu nhất: tiền không chỉ đo lường hay lưu thông mà tồn tại như của cải tự thân, có thể tích lũy, cất giữ — nơi mâu thuẫn nội tại của tiền tệ bộc lộ đầy đủ nhất.'},
+    {t:'"Tự do và bình đẳng" của trao đổi giản đơn', d:'Trong lưu thông hàng hóa thuần túy, trao đổi ngang giá GIẢ ĐỊNH tự do và bình đẳng giữa các bên — nền tảng ý thức hệ của toàn bộ kinh tế học tư sản cổ điển.'},
+    {t:'Đảo lộn biện chứng: sở hữu lao động → tách biệt lao động-sở hữu', d:'Khám phá trung tâm khép lại chương: nguyên tắc "sở hữu dựa trên lao động của chính mình" khi phát triển đến cùng lại đảo thành cái đối lập — lao động làm thuê tạo ra sở hữu của kẻ khác. Đây là bản lề logic mở sang Chương về Tư bản.'},
+  ],
+  quotes:[
+    {q:'Sở hữu ban đầu là "chiếm hữu sản phẩm lao động của kẻ khác bằng lao động của chính mình."', s:'~tr.260'},
+    {q:'"Lao động sẽ tạo ra sở hữu của kẻ khác, còn quyền sở hữu sẽ tạo ra khả năng chi phối lao động của người khác."', s:'~tr.261'},
+  ],
+  sig:'Đây là cao trào lý luận của toàn bộ Chương về Tiền tệ — chứng minh bằng phân tích nội tại (không cần viện đến đạo đức hay lịch sử bên ngoài) rằng nguyên lý sở hữu tư sản (dựa trên lao động của chính mình) tất yếu tự phủ định thành nguyên lý đối lập khi giá trị trao đổi phát triển đầy đủ — đây chính là "cánh cửa lôgích" dẫn thẳng vào Chương về Tư bản tiếp theo.'
+},
+];
+
+const GROUPS = [
+  {id:'gA', label:'A) Phê phán Pru-đông & nguồn gốc tiền', pages:'~66–183'},
+  {id:'gB', label:'B) Ba chức năng của tiền trong lưu thông', pages:'~183–262'},
+];
+
+const GLOSSARY = [
+  {t:'Nhầm lẫn tín dụng với lưu thông tiền tệ', d:'Sai lầm cốt lõi của Đa-ri-mông/Pru-đông: đồng nhất nhu cầu vay chiết khấu với nhu cầu về khối lượng tiền lưu thông — hai đại lượng vận động độc lập.'},
+  {t:'Tiền lao động (labour money)', d:'Đề xuất của Vai-tlinh/Pru-đông: đơn vị tiền tệ mang tên trực tiếp "x giờ lao động" — Mác chứng minh bất tương dung với quy luật tăng năng suất.'},
+  {t:'Ba nấc thang phát triển lịch sử', d:'(1) Lệ thuộc cá nhân → (2) Độc lập cá nhân dựa trên lệ thuộc vào vật (xã hội tư sản) → (3) Cá tính tự do phát triển toàn diện.'},
+  {t:'"Quyền lực xã hội trong túi"', d:'Dưới chế độ trao đổi giá trị, quyền lực xã hội của cá nhân được vật chất hóa, mang theo được, dưới dạng tiền.'},
+  {t:'Vật hóa [Versachlichung]', d:'Quá trình quan hệ xã hội giữa người với người chuyển hóa thành quan hệ giữa các vật (tiền, hàng hóa).'},
+  {t:'Tha hóa như tiền đề của giải phóng', d:'Sự phát triển tột độ của tha hóa (thông tin thị trường, giá biểu toàn cầu) lại tạo ra điều kiện vật chất để vượt qua chính nó.'},
+  {t:'Tiền xuất hiện tự phát', d:'Tiền tệ, giống nhà nước, không ra đời từ thỏa thuận có ý thức mà nảy sinh tự phát từ chính quá trình trao đổi lặp lại.'},
+  {t:'Đảo ngược giá trị sử dụng ↔ chức năng tiền tệ', d:'Ban đầu hàng hóa thành tiền nhờ giá trị sử dụng (da, súc vật); về sau, hàng hóa càng ít giá trị sử dụng trực tiếp càng thích hợp làm tiền thuần túy.'},
+  {t:'Bốn thuộc tính vật lý của kim loại quý', d:'Bền lâu, không biến đổi hóa học, khả năng phân chia/tái hợp, giá trị lớn trong thể tích nhỏ — lý do lịch sử vàng bạc thắng thế làm chất liệu tiền.'},
+  {t:'Tiền-thước đo tồn tại "trên ý niệm"', d:'Ở chức năng đo giá trị, tiền không cần hiện diện vật chất — chỉ cần một tỷ lệ quy đổi lý thuyết dựa trên thời gian lao động.'},
+  {t:'T-H-H-T và H-T-T-H', d:'Hai cách viết công thức chu chuyển tương đương hình thức — khác biệt cốt lõi: hàng hóa dị chất, tiền chỉ khác nhau về lượng.'},
+  {t:'Chuyển hóa trên ý niệm vs. thực sự', d:'Một hàng hóa được định giá không đảm bảo sẽ thực sự bán được — khoảng cách này chứa mầm mống khủng hoảng trong bản chất tiền tệ.'},
+  {t:'Tiền với tư cách là tiền', d:'Chức năng thứ ba, sâu nhất: tiền như của cải tự thân, có thể tích lũy — nơi các mâu thuẫn nội tại của tiền tệ bộc lộ đầy đủ nhất.'},
+  {t:'"Tự do và bình đẳng" của trao đổi giản đơn', d:'Trong lưu thông hàng hóa thuần túy, trao đổi ngang giá giả định tự do/bình đẳng — nền tảng ý thức hệ của kinh tế học tư sản cổ điển.'},
+  {t:'Đảo lộn biện chứng sở hữu lao động', d:'"Sở hữu dựa trên lao động của chính mình" khi phát triển đến cùng lại đảo thành cái đối lập: lao động làm thuê tạo ra sở hữu của kẻ khác.'},
+  {t:'Đa-ri-mông (A. Darimon)', d:'Nhà kinh tế học theo chủ nghĩa Pru-đông, tác giả "De la Réforme des Banques" (1856) — đối tượng phê phán trực tiếp mở đầu chương.'},
+  {t:'Khủng hoảng do mất mùa (mô hình số học)', d:'Ví dụ Mác dựng: nếu sản lượng lúa mì giảm cực mạnh, giá trị mỗi đơn vị tăng tương ứng — chứng minh khủng hoảng độc lập với sự tồn tại của tiền kim loại.'},
+  {t:'Sự tương xứng lịch sử-lôgích', d:'Phương pháp trình bày của Mác: cấu trúc lôgích các chức năng của tiền (đo lường→lưu thông→của cải) phần nào song song với trình tự xuất hiện lịch sử của chúng.'},
+];
+
+let currentId = SECTIONS[0].id;
+let readSet = new Set();
+
+function buildFlow(){
+  const row = document.getElementById('flowRow');
+  row.innerHTML = '';
+  SECTIONS.forEach((s,i)=>{
+    const pill = document.createElement('span');
+    pill.className = 'flow-pill' + (s.id===currentId?' active':'');
+    pill.textContent = s.title.replace(/^[AB]\d\.\s*/,'');
+    pill.onclick = ()=>goTo(s.id);
+    row.appendChild(pill);
+    if(i < SECTIONS.length-1){
+      const arrow = document.createElement('span');
+      arrow.className = 'flow-arrow';
+      arrow.textContent = '→';
+      row.appendChild(arrow);
+    }
+  });
+}
+
+function buildSidebar(){
+  const sb = document.getElementById('sidebar');
+  sb.innerHTML = '';
+  GROUPS.forEach(g=>{
+    const items = SECTIONS.filter(s=>s.grp===g.id);
+    if(!items.length) return;
+    const grpDiv = document.createElement('div');
+    grpDiv.className = 'grp';
+    grpDiv.innerHTML = `<div class="grp-title">${g.label}<span class="grp-pages"> ${g.pages}</span></div>`;
+    items.forEach(s=>{
+      const btn = document.createElement('button');
+      btn.className = 'navitem' + (s.id===currentId?' active':'') + (readSet.has(s.id)?' read':'');
+      btn.innerHTML = `${s.title}<span class="np">tr.${s.page}</span>`;
+      btn.onclick = ()=>goTo(s.id);
+      grpDiv.appendChild(btn);
+    });
+    sb.appendChild(grpDiv);
+  });
+}
+
+function renderPanel(){
+  const s = SECTIONS.find(x=>x.id===currentId);
+  const idx = SECTIONS.findIndex(x=>x.id===currentId);
+  readSet.add(currentId);
+  document.getElementById('progressLabel').textContent = readSet.size + '/' + SECTIONS.length + ' mục đã xem';
+
+  let conceptsHtml = '';
+  if(s.concepts && s.concepts.length){
+    conceptsHtml = `<div class="box box-concepts"><div class="box-title">Khái niệm cốt lõi</div>` +
+      s.concepts.map(c=>`<div class="concept"><span class="cterm">${c.t}</span> — <span class="cdef">${c.d}</span></div>`).join('') +
+      `</div>`;
+  }
+  let quotesHtml = '';
+  if(s.quotes && s.quotes.length){
+    quotesHtml = `<div class="box box-quotes"><div class="box-title">Trích dẫn tiêu biểu</div>` +
+      s.quotes.map(q=>`<div class="quote">${q.q}<span class="qsrc">${q.s}</span></div>`).join('') +
+      `</div>`;
+  }
+  let sigHtml = s.sig ? `<div class="box box-sig"><div class="box-title">Ý nghĩa lý luận</div><p>${s.sig}</p></div>` : '';
+
+  document.getElementById('panel').innerHTML = `
+    <div class="p-head">
+      <div class="p-kicker">${s.flagship?'★ Mục trọng tâm · ':''}Tr. ${s.page}</div>
+      <h2>${s.title}</h2>
+      <p class="p-teaser">${s.teaser}</p>
+    </div>
+    <div class="p-body">
+      ${s.body}
+      ${conceptsHtml}
+      ${quotesHtml}
+      ${sigHtml}
+    </div>
+    <div class="navbtns">
+      <button class="navbtn" id="prevBtn" ${idx===0?'disabled':''}>← ${idx>0?SECTIONS[idx-1].title:''}</button>
+      <button class="navbtn" id="nextBtn" ${idx===SECTIONS.length-1?'disabled':''}>${idx<SECTIONS.length-1?SECTIONS[idx+1].title:''} →</button>
+    </div>
+  `;
+  if(idx>0) document.getElementById('prevBtn').onclick = ()=>goTo(SECTIONS[idx-1].id);
+  if(idx<SECTIONS.length-1) document.getElementById('nextBtn').onclick = ()=>goTo(SECTIONS[idx+1].id);
+}
+
+function goTo(id){
+  currentId = id;
+  buildFlow();
+  buildSidebar();
+  renderPanel();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function buildGlossary(){
+  const grid = document.getElementById('cardGrid');
+  grid.innerHTML = '';
+  GLOSSARY.forEach((g)=>{
+    const card = document.createElement('div');
+    card.className = 'flashcard';
+    card.innerHTML = `<div class="fc-inner">
+      <div class="fc-face fc-front">${g.t}</div>
+      <div class="fc-face fc-back">${g.d}</div>
+    </div>`;
+    card.onclick = ()=>card.classList.toggle('flipped');
+    grid.appendChild(card);
+  });
+}
+
+function openGlossary(){ document.getElementById('modalBg').classList.add('open'); }
+function closeGlossary(){ document.getElementById('modalBg').classList.remove('open'); }
+document.getElementById('modalBg').addEventListener('click', (e)=>{
+  if(e.target.id==='modalBg') closeGlossary();
+});
+
+buildFlow();
+buildSidebar();
+renderPanel();
+buildGlossary();
+</script>
+</body>
+</html>
